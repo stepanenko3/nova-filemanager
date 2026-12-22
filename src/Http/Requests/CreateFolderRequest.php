@@ -2,6 +2,7 @@
 
 namespace Stepanenko3\NovaFileManager\Http\Requests;
 
+use Stepanenko3\NovaFileManager\Rules\SafePath;
 use Stepanenko3\NovaFileManager\Rules\DiskExistsRule;
 use Stepanenko3\NovaFileManager\Rules\MissingInFilesystem;
 
@@ -23,6 +24,7 @@ class CreateFolderRequest extends BaseRequest
             'path' => [
                 'required',
                 'string',
+                new SafePath(),
                 'min:1',
                 new MissingInFilesystem(
                     request: $this,

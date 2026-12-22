@@ -63,7 +63,9 @@ class ToolServiceProvider extends ServiceProvider
             concrete: Uploader::class,
         );
 
-        $this->app->singleton(
+        // Not a singleton: the manager is built from the current request (disk, path, page...),
+        // which must not leak into the next request in long-running workers (Octane, queues, tests).
+        $this->app->bind(
             abstract: FileManagerContract::class,
             concrete: function (Application $app, array $args = []) {
                 /** @var \Illuminate\Http\Request $request */

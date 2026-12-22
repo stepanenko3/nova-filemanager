@@ -426,47 +426,45 @@ trait InteractsWithFilesystem
     {
         return with(
             app(NovaRequest::class),
-            function (NovaRequest $request) {
-                return [
-                    'singleDisk' => $this->hasCustomFilesystem(),
-                    'permissions' => [
-                        'folder' => [
-                            'create' => $this->shouldShowCreateFolder(
-                                request: $request
-                            ),
-                            'rename' => $this->shouldShowRenameFolder(
-                                request: $request
-                            ),
-                            'delete' => $this->shouldShowDeleteFolder(
-                                request: $request
-                            ),
-                        ],
-                        'file' => [
-                            'upload' => $this->shouldShowUploadFile(
-                                request: $request
-                            ),
-                            'rename' => $this->shouldShowRenameFile(
-                                request: $request
-                            ),
-                            'edit' => $this->shouldShowCropImage(
-                                request: $request
-                            ),
-                            'duplicate' => $this->shouldShowDuplicateFile(
-                                request: $request
-                            ),
-                            'delete' => $this->shouldShowDeleteFile(
-                                request: $request
-                            ),
-                            'unzip' => $this->shouldShowUnzipFile(
-                                request: $request
-                            ),
-                        ],
+            fn (NovaRequest $request) => [
+                'singleDisk' => $this->hasCustomFilesystem(),
+                'permissions' => [
+                    'folder' => [
+                        'create' => $this->shouldShowCreateFolder(
+                            request: $request
+                        ),
+                        'rename' => $this->shouldShowRenameFolder(
+                            request: $request
+                        ),
+                        'delete' => $this->shouldShowDeleteFolder(
+                            request: $request
+                        ),
                     ],
-                    'usePintura' => config('nova-file-manager.use_pintura'),
-                    'pinturaOptions' => $this->pinturaOptions,
-                    'cropperOptions' => $this->cropperOptions,
-                ];
-            }
+                    'file' => [
+                        'upload' => $this->shouldShowUploadFile(
+                            request: $request
+                        ),
+                        'rename' => $this->shouldShowRenameFile(
+                            request: $request
+                        ),
+                        'edit' => $this->shouldShowCropImage(
+                            request: $request
+                        ),
+                        'duplicate' => $this->shouldShowDuplicateFile(
+                            request: $request
+                        ),
+                        'delete' => $this->shouldShowDeleteFile(
+                            request: $request
+                        ),
+                        'unzip' => $this->shouldShowUnzipFile(
+                            request: $request
+                        ),
+                    ],
+                ],
+                'usePintura' => config('nova-file-manager.use_pintura'),
+                'pinturaOptions' => $this->pinturaOptions,
+                'cropperOptions' => $this->cropperOptions,
+            ]
         );
     }
 

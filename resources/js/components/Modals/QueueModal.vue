@@ -16,19 +16,19 @@
                         class="flex-grow flex justify-center items-center flex-col p-4"
                         style="height: 160px"
                     >
-                        <Icon
+                        <FmIcon
                             v-if="item.status === null"
                             class="w-10 h-10 animate-bounce text-primary-500"
                             type="upload"
                             :solid="true"
                         />
-                        <Icon
+                        <FmIcon
                             v-else-if="item.status === false"
                             class="w-10 h-10 text-red-500"
                             type="exclamation-circle"
                             :solid="true"
                         />
-                        <Icon
+                        <FmIcon
                             v-else-if="item.status === true"
                             class="w-10 h-10 text-green-500"
                             type="check-circle"
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import FmIcon from "../Elements/FmIcon.vue";
 import nativeFileToEntity from "../../helpers/transformers";
 import BaseModal from "./BaseModal.vue";
 import useBrowserStore from "../../stores/browser";

@@ -16,7 +16,7 @@
                 @change="changeFile"
             />
 
-            <Icon type="upload" width="16" height="16" />
+            <FmIcon type="upload" width="16" height="16" />
         </label>
 
         <ToolbarButton
@@ -144,6 +144,7 @@
 </template>
 
 <script setup>
+import FmIcon from "./Elements/FmIcon.vue";
 import _ from "lodash";
 import SelectControl from "./Elements/SelectControl.vue";
 import ToolbarButton from "./ToolbarButton.vue";

@@ -3,14 +3,12 @@
 namespace Stepanenko3\NovaFileManager\Services;
 
 use Closure;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Filesystem\Filesystem;
-use Illuminate\Pagination\Paginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use League\Flysystem\UnableToRetrieveMetadata;
-use Stepanenko3\LaravelPagination\Pagination;
 use Stepanenko3\NovaFileManager\Contracts\Services\FileManagerContract;
 use Stepanenko3\NovaFileManager\Contracts\Support\ResolvesUrl as ResolvesUrlContract;
 use Stepanenko3\NovaFileManager\Entities\Entity;
@@ -23,7 +21,7 @@ class FileManagerService implements FileManagerContract, ResolvesUrlContract
 
     public string $disk;
 
-    public FileSystem $filesystem;
+    public Filesystem $filesystem;
 
     public bool $shouldShowHiddenFiles;
 
@@ -309,34 +307,28 @@ class FileManagerService implements FileManagerContract, ResolvesUrlContract
     public function duplicate(
         string $path,
     ): bool {
-        if ($this->filesystem->exists($path)) {
-            $ext = pathinfo($path, PATHINFO_EXTENSION);
-            $basename = pathinfo($path, PATHINFO_BASENAME);
-            $newPath = str_replace($basename, '', $path);
-
-            if (false) { // Check is directory
-                //
-            } else {
-                if (preg_match('/(^.*?)+(?:\((\d+)\))?(\.(?:\w){0,10}$)/si', $basename, $match)) {
-                    $matchName = $match[1];
-                    $offset = (int) $match[2];
-                    $newName = $matchName . '.' . $ext;
-
-                    while ($this->filesystem->exists($newPath . $newName)) {
-                        $offset = $offset + 1;
-                        $newName = $matchName . '(' . $offset . ').' . $ext;
-                    }
-                } else {
-                    $newName = $basename;
-                }
-
-                if ($this->filesystem->copy($path, $newPath . $newName)) {
-                    return true;
-                }
-            }
+        if (!$this->filesystem->fileExists($path)) {
+            return false;
         }
 
-        return false;
+        // "dir/name(2).ext" -> "dir/name(3).ext", or the next free number.
+        $directory = pathinfo($path, PATHINFO_DIRNAME);
+        $directory = in_array($directory, ['.', ''], true) ? '' : $directory . '/';
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        $extension = $extension === '' ? '' : '.' . $extension;
+        $name = pathinfo($path, PATHINFO_FILENAME);
+
+        if (preg_match('/^(.*)\((\d+)\)$/', $name, $match)) {
+            $name = $match[1];
+        }
+
+        $copy = 1;
+
+        while ($this->filesystem->exists($newPath = "{$directory}{$name}({$copy}){$extension}")) {
+            $copy++;
+        }
+
+        return $this->filesystem->copy($path, $newPath);
     }
 
     public function delete(
@@ -369,8 +361,6 @@ class FileManagerService implements FileManagerContract, ResolvesUrlContract
             search: '.',
         );
 
-        print_r($destination);
-
         if (!$this->mkdir($destination)) {
             return false;
         }
@@ -383,25 +373,17 @@ class FileManagerService implements FileManagerContract, ResolvesUrlContract
 
     public function paginate(
         Collection $data,
-    ): Pagination {
-        return Container::getInstance()
-            ->makeWith(
-                abstract: Pagination::class,
-                parameters: [
-                    'items' => $data
-                        ->forPage(
-                            $this->page,
-                            $this->perPage,
-                        )
-                        ->values()
-                        ->map($this->mapIntoEntity())
-                        ->toArray(),
-
-                    'total' => $data->count(),
-                    'perPage' => $this->perPage,
-                    'currentPage' => Paginator::resolveCurrentPage(),
-                ]
-            );
+    ): LengthAwarePaginator {
+        return new LengthAwarePaginator(
+            items: $data
+                ->forPage($this->page, $this->perPage)
+                ->values()
+                ->map($this->mapIntoEntity())
+                ->toArray(),
+            total: $data->count(),
+            perPage: max($this->perPage, 1),
+            currentPage: $this->page,
+        );
     }
 
     public function forPage(

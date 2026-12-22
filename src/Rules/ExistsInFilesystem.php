@@ -3,6 +3,8 @@
 namespace Stepanenko3\NovaFileManager\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
+use League\Flysystem\CorruptedPathDetected;
+use League\Flysystem\PathTraversalDetected;
 use Stepanenko3\NovaFileManager\Http\Requests\BaseRequest;
 
 class ExistsInFilesystem implements Rule
@@ -21,12 +23,16 @@ class ExistsInFilesystem implements Rule
     ): bool {
         $this->path = $value;
 
-        return empty($value)
-            || $value === '/'
-            || $this->request
-                ->manager()
-                ->filesystem()
-                ->exists($value);
+        try {
+            return empty($value)
+                || $value === '/'
+                || $this->request
+                    ->manager()
+                    ->filesystem()
+                    ->exists($value);
+        } catch (PathTraversalDetected | CorruptedPathDetected) {
+            return false; // reported by the SafePath rule
+        }
     }
 
     public function message(): string
