@@ -54,7 +54,7 @@
         </template>
 
         <template v-else>
-            <Icon
+            <FmIcon
                 :type="mimeIcons[file.type] || mimeIcons.text"
                 width="64"
                 height="64"
@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import FmIcon from "./FmIcon.vue";
 import { mimeIcons } from "../../helpers/mime-icons";
 
 const props = defineProps({

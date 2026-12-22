@@ -5,7 +5,7 @@ namespace Stepanenko3\NovaFileManager\Contracts\Services;
 use Closure;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
-use Stepanenko3\LaravelPagination\Pagination;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Stepanenko3\NovaFileManager\Entities\Entity;
 
 interface FileManagerContract
@@ -72,7 +72,7 @@ interface FileManagerContract
 
     public function paginate(
         Collection $data,
-    ): Pagination;
+    ): LengthAwarePaginator;
 
     public function path(
         string $path,

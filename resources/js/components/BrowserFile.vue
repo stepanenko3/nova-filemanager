@@ -15,7 +15,7 @@
                 v-if="isSelected"
                 class="absolute top-0 right-0 p-2 text-primary-500"
             >
-                <Icon
+                <FmIcon
                     type="check-circle"
                     width="22"
                     height="22"
@@ -23,7 +23,7 @@
                 />
             </div>
 
-            <Icon
+            <FmIcon
                 class="text-gray-500"
                 v-if="file.type != 'image'"
                 :type="mimeIcons[file.type] || mimeIcons.text"
@@ -52,7 +52,7 @@
                     <div
                         class="cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-900"
                     >
-                        <Icon type="dots-vertical" width="16" height="16" />
+                        <FmIcon type="dots-vertical" width="16" height="16" />
                     </div>
                 </template>
 
@@ -60,7 +60,7 @@
                     v-if="detailButton"
                     @click.prevent.stop="showDetail"
                 >
-                    <Icon type="eye" class="mr-2" width="16" height="16" />
+                    <FmIcon type="eye" class="mr-2" width="16" height="16" />
                     {{ __("Details") }}
                 </DropdownMenu>
 
@@ -68,7 +68,7 @@
                     v-if="file.type === 'image'"
                     @click.prevent.stop="showCrop"
                 >
-                    <Icon type="camera" class="mr-2" width="16" height="16" />
+                    <FmIcon type="camera" class="mr-2" width="16" height="16" />
                     {{ __("Crop") }}
                 </DropdownMenu>
 
@@ -76,12 +76,12 @@
                     v-if="file.type === 'archive'"
                     @click.prevent.stop="unarchive"
                 >
-                    <Icon type="archive" class="mr-2" width="16" height="16" />
+                    <FmIcon type="archive" class="mr-2" width="16" height="16" />
                     {{ __("Unarchive") }}
                 </DropdownMenu>
 
                 <DropdownMenu @click.prevent.stop="duplicate">
-                    <Icon
+                    <FmIcon
                         type="duplicate"
                         class="mr-2"
                         width="16"
@@ -91,7 +91,7 @@
                 </DropdownMenu>
 
                 <DropdownMenu @click.prevent.stop="showRename">
-                    <Icon type="pencil" class="mr-2" width="16" height="16" />
+                    <FmIcon type="pencil" class="mr-2" width="16" height="16" />
                     {{ __("Rename") }}
                 </DropdownMenu>
 
@@ -99,7 +99,7 @@
                     class="text-red-500"
                     @click.prevent.stop="showDelete"
                 >
-                    <Icon type="trash" class="mr-2" width="16" height="16" />
+                    <FmIcon type="trash" class="mr-2" width="16" height="16" />
                     {{ __("Delete") }}
                 </DropdownMenu>
             </Dropdown>
@@ -112,6 +112,7 @@
 </template>
 
 <script setup>
+import FmIcon from "./Elements/FmIcon.vue";
 import { DELETE_STATE, MODALS } from "../constants";
 import { mimeIcons } from "../helpers/mime-icons";
 import truncate from "../helpers/truncate";

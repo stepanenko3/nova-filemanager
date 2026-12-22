@@ -3,6 +3,8 @@
 namespace Stepanenko3\NovaFileManager\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
+use League\Flysystem\CorruptedPathDetected;
+use League\Flysystem\PathTraversalDetected;
 use Stepanenko3\NovaFileManager\Http\Requests\BaseRequest;
 
 class MissingInFilesystem implements Rule
@@ -21,10 +23,14 @@ class MissingInFilesystem implements Rule
     ): bool {
         $this->path = $value;
 
-        return $this->request
-            ->manager()
-            ->filesystem()
-            ->missing($value);
+        try {
+            return $this->request
+                ->manager()
+                ->filesystem()
+                ->missing($value);
+        } catch (PathTraversalDetected | CorruptedPathDetected) {
+            return false; // reported by the SafePath rule
+        }
     }
 
     public function message(): string

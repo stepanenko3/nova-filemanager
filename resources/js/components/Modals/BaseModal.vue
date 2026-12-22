@@ -92,7 +92,7 @@ const target = ref(null);
 const closeModal = () => store.closeModal(props.modal.id);
 </script>
 
-<style lang="scss">
+<style>
 @media (min-width: 768px) {
     .base-modal-inner {
         min-width: 600px;

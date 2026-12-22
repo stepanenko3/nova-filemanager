@@ -2,7 +2,7 @@
 
 namespace Stepanenko3\NovaFileManager\Entities;
 
-use Exception;
+use Throwable;
 
 class Image extends Entity
 {
@@ -14,20 +14,33 @@ class Image extends Entity
 
         try {
             $image = imagecreatefromstring($contents);
-            $width = imagesx($image) ?? null;
-            $height = imagesy($image) ?? null;
+            $width = imagesx($image);
+            $height = imagesy($image);
 
             return [
                 'type' => 'image',
                 'width' => $width,
                 'height' => $height,
-                'aspectRatio' => getAspectRatio($width, $height),
+                'aspectRatio' => $this->aspectRatio($width, $height),
             ];
-        } catch (Exception $e) {
+        } catch (Throwable) { // no GD, or not an image GD can read (e.g. SVG)
             return [
                 'type' => 'image',
                 'source' => $contents,
             ];
         }
+    }
+
+    private function aspectRatio(int $width, int $height): string
+    {
+        [$a, $b] = [$width, $height];
+
+        while ($b !== 0) {
+            [$a, $b] = [$b, $a % $b];
+        }
+
+        $divisor = max($a, 1);
+
+        return intdiv($width, $divisor) . ':' . intdiv($height, $divisor);
     }
 }

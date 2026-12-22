@@ -4,13 +4,16 @@
         "target": "ES2022",
         "useDefineForClassFields": true,
         "module": "ES2022",
-        "moduleResolution": "Node",
+        "moduleResolution": "Bundler",
         "strict": true,
         "jsx": "preserve",
         "resolveJsonModule": true,
         "isolatedModules": true,
         "esModuleInterop": true,
-        "lib": ["ESNext", "DOM"],
+        "lib": [
+            "ESNext",
+            "DOM"
+        ],
         "skipLibCheck": true,
         "noEmit": true,
         "outDir": "dist",
@@ -22,10 +25,5 @@
         "resources/**/*.tsx",
         "resources/**/*.vue",
         "resources/js/package.js"
-    ],
-    "references": [
-        {
-            "path": "./tsconfig.node.json"
-        }
     ]
 }

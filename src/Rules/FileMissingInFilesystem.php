@@ -3,6 +3,8 @@
 namespace Stepanenko3\NovaFileManager\Rules;
 
 use Illuminate\Contracts\Validation\Rule;
+use League\Flysystem\CorruptedPathDetected;
+use League\Flysystem\PathTraversalDetected;
 use Stepanenko3\NovaFileManager\Http\Requests\UploadFileRequest;
 
 class FileMissingInFilesystem implements Rule
@@ -17,12 +19,16 @@ class FileMissingInFilesystem implements Rule
         $attribute,
         $value,
     ): bool {
-        return $this->request
-            ->manager()
-            ->filesystem()
-            ->missing(
-                $this->request->filePath(),
-            );
+        try {
+            return $this->request
+                ->manager()
+                ->filesystem()
+                ->missing(
+                    $this->request->filePath(),
+                );
+        } catch (PathTraversalDetected | CorruptedPathDetected) {
+            return false; // reported by the SafePath rule
+        }
     }
 
     public function message(): string

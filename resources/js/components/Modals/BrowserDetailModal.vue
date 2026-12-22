@@ -138,7 +138,7 @@
                         class="inline-flex items-start leading-4 cursor-pointer hover:opacity-50"
                         @click="copyTextToClipboard"
                     >
-                        <Icon
+                        <FmIcon
                             width="16"
                             height="16"
                             type="clipboard"
@@ -164,7 +164,7 @@
                         :href="file.url"
                         download=""
                     >
-                        <Icon
+                        <FmIcon
                             width="16"
                             height="16"
                             type="download"
@@ -179,6 +179,7 @@
 </template>
 
 <script setup>
+import FmIcon from "../Elements/FmIcon.vue";
 import { computed } from "vue";
 import BaseModal from "./BaseModal.vue";
 import ToolbarButton from "../ToolbarButton.vue";

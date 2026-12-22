@@ -2,6 +2,7 @@
 
 namespace Stepanenko3\NovaFileManager\Http\Requests;
 
+use Stepanenko3\NovaFileManager\Rules\SafePath;
 use Stepanenko3\NovaFileManager\Rules\DiskExistsRule;
 use Stepanenko3\NovaFileManager\Rules\ExistsInFilesystem;
 use Stepanenko3\NovaFileManager\Rules\MissingInFilesystem;
@@ -19,6 +20,7 @@ class RenameFolderRequest extends BaseRequest
             'from' => [
                 'required',
                 'string',
+                new SafePath(),
                 new ExistsInFilesystem(
                     request: $this,
                 ),
@@ -26,6 +28,7 @@ class RenameFolderRequest extends BaseRequest
             'to' => [
                 'required',
                 'string',
+                new SafePath(),
                 new MissingInFilesystem(
                     request: $this,
                 ),

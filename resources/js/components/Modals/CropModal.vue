@@ -27,7 +27,8 @@
 <script setup>
 import { ref, computed } from "vue";
 import BaseModal from "./BaseModal.vue";
-import { default as VueCropper } from "vue-cropperjs";
+// The package "main" is CommonJS (require("vue")), which breaks in a UMD bundle: use its ES source.
+import VueCropper from "vue-cropperjs/VueCropper.js";
 import ToolbarButton from "../ToolbarButton.vue";
 import useBrowserStore from "../../stores/browser";
 import 'cropperjs/dist/cropper.css';

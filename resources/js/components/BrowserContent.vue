@@ -7,7 +7,7 @@
         >
             {{ __("Folders") }}
 
-            <Icon
+            <FmIcon
                 :type="store.showFolders ? 'chevron-down' : 'chevron-up'"
                 width="13"
                 height="13"
@@ -36,7 +36,7 @@
         >
             {{ __("Files") }}
 
-            <Icon
+            <FmIcon
                 :type="store.showFiles ? 'chevron-down' : 'chevron-up'"
                 width="13"
                 height="13"
@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import FmIcon from "./Elements/FmIcon.vue";
 import { computed } from "vue";
 import BrowserFile from "./BrowserFile.vue";
 import BrowserFolder from "./BrowserFolder.vue";

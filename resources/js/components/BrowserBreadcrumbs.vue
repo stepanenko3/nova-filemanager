@@ -7,7 +7,7 @@
             @click="goToPath('/')"
             class="h-6 flex items-center cursor-pointer text-gray-400 dark:text-gray-200 hover:text-primary-500"
         >
-            <Icon type="home" width="16" height="16" />
+            <FmIcon type="home" width="16" height="16" />
         </div>
 
         <div v-if="store.data.breadcrumbs.length > 0">
@@ -39,6 +39,7 @@
 </template>
 
 <script setup>
+import FmIcon from "./Elements/FmIcon.vue";
 import useBrowserStore from "../stores/browser";
 
 const store = useBrowserStore();

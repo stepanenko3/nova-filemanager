@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FmIcon from "./FmIcon.vue";
 interface Props {
     title?: string;
     subtitle?: string;
@@ -7,7 +8,7 @@ defineProps<Props>();
 </script>
 <template>
     <div class="text-center py-8">
-        <Icon
+        <FmIcon
             type="folder"
             class="h-16 w-16 mx-auto fill-current text-primary-500"
         />

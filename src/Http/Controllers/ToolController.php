@@ -8,6 +8,7 @@ use Composer\InstalledVersions;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Nova\Http\Requests\NovaRequest;
@@ -20,7 +21,7 @@ class ToolController extends Controller
     public function __invoke(
         NovaRequest $request,
     ): Response {
-        /** @var ?\Stepanenko3\NovaFileManager\FileManagerTool $tool */
+        /** @var ?FileManagerTool $tool */
         $tool = collect(Nova::registeredTools())
             ->first(
                 fn (Tool $tool) => $tool instanceof FileManagerTool,
@@ -51,13 +52,18 @@ class ToolController extends Controller
                 key: 'nova-file-manager.update_checker',
                 ttl: (int) CarbonInterval::days(config('nova-file-manager.update_checker.ttl_in_days'))->totalSeconds,
                 callback: function () {
-                    $current = InstalledVersions::getPrettyVersion(
-                        packageName: 'stepanenko3/nova-filemanager',
-                    );
-                    $latest = Http::get('https://api.github.com/repos/stepanenko3/nova-filemanager/releases/latest')
-                        ->json('tag_name');
+                    // Never break the page: no network, GitHub rate limits, no release yet...
+                    try {
+                        $current = InstalledVersions::getPrettyVersion('stepanenko3/nova-filemanager');
+                        $latest = Http::timeout(3)
+                            ->get('https://api.github.com/repos/stepanenko3/nova-filemanager/releases/latest')
+                            ->json('tag_name');
+                    } catch (Throwable) {
+                        return false;
+                    }
 
-                    return version_compare($current, $latest, '<');
+                    return is_string($current) && is_string($latest)
+                        && version_compare(ltrim($current, 'v'), ltrim($latest, 'v'), '<');
                 }
             );
         };

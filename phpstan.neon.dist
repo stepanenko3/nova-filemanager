@@ -1,0 +1,11 @@
+# Laravel Nova is a paid package: CI and local checks use the small stand-in in
+# tests/Fixtures/nova-stub, which has no field classes. The Nova field and the
+# field-mode code of the requests are therefore not analysed against Nova here.
+parameters:
+    level: 0
+    paths:
+        - src
+    excludePaths:
+        - src/FileManager.php
+    ignoreErrors:
+        - '#Laravel\\Nova\\(Resource|Fields\\FieldCollection)#'

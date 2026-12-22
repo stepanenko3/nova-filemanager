@@ -2,6 +2,7 @@
 
 namespace Stepanenko3\NovaFileManager\Http\Requests;
 
+use Stepanenko3\NovaFileManager\Rules\SafePath;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Stepanenko3\NovaFileManager\Rules\DiskExistsRule;
@@ -52,6 +53,13 @@ class UploadFileRequest extends BaseRequest
             'path' => [
                 'required',
                 'string',
+                new SafePath(),
+            ],
+            'resumableFilename' => [
+                'sometimes',
+                'nullable',
+                'string',
+                new SafePath(),
             ],
             'file' => array_merge(
                 [

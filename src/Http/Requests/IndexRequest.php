@@ -2,6 +2,7 @@
 
 namespace Stepanenko3\NovaFileManager\Http\Requests;
 
+use Stepanenko3\NovaFileManager\Rules\SafePath;
 use Stepanenko3\NovaFileManager\Rules\DiskExistsRule;
 use Stepanenko3\NovaFileManager\Rules\ExistsInFilesystem;
 
@@ -18,6 +19,7 @@ class IndexRequest extends BaseRequest
             'path' => [
                 'sometimes',
                 'string',
+                new SafePath(),
                 new ExistsInFilesystem($this),
             ],
             'page' => [

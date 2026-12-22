@@ -8,12 +8,15 @@
         }"
     >
         <slot />
-        <Icon v-if="type" :type="type" width="16" height="16" />
+        <FmIcon v-if="type" :type="type" width="16" height="16" />
     </button>
 </template>
 
 <script>
+    import FmIcon from "./Elements/FmIcon.vue";
+
     export default {
+        components: { FmIcon },
         props: {
             type: {
                 type: String,
