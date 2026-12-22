@@ -59,22 +59,43 @@ const requests = [];
 const json = (data) => { const r = { ok: true, status: 200, json: async () => data }; r.clone = () => r; return r; };
 const fetch = async (url, options = {}) => {
     requests.push({ url: String(url), headers: options.headers || {} });
-    return String(url).includes("/disks/available") ? json(["public", "s3"]) : json(listing);
+    return String(url).includes("/disks/") ? json(["public", "s3"]) : json(listing);
 };
 
 const callbacks = [];
 const pages = {};
 const errors = [];
+const warnings = [];
 const Nova = {
     booting: (cb) => callbacks.push(cb),
     inertia: (name, component) => { pages[name] = component; },
     error: (m) => errors.push(m),
+    warning: (m) => warnings.push(m),
     success() {},
     config: () => null,
 };
 
 // Run the bundle in the page's own window, as Nova does.
-Object.assign(win, { Vue, LaravelNova: { DependentFormField: {}, HandlesValidationErrors: {} }, LaravelNovaUi, Nova, fetch });
+// The parts of Nova 5's DependentFormField the field relies on.
+const DependentFormField = {
+    props: ["field", "resourceName", "resourceId", "showHelpText"],
+    data: () => ({ value: "" }),
+    computed: {
+        currentField() { return this.field; },
+        fieldAttribute() { return this.field.attribute; },
+        currentlyIsReadonly() { return !!this.field.readonly; },
+        fullWidthContent() { return false; },
+    },
+    created() { this.setInitialValue(); },
+    methods: {
+        setInitialValue() { this.value = this.field.value ?? ""; },
+        fillIfVisible(formData, attribute, value) { formData.append(attribute, value); },
+        emitFieldValueChange(attribute, value) { fieldChanges.push([attribute, value]); },
+    },
+};
+const fieldChanges = [];
+LaravelNovaUi.Button = { inheritAttrs: false, setup: (_, { slots, attrs }) => () => Vue.h("button", { onClick: attrs.onClick, disabled: attrs.disabled }, slots.default?.()) };
+Object.assign(win, { Vue, LaravelNova: { DependentFormField, HandlesValidationErrors: { props: ["errors"] } }, LaravelNovaUi, Nova, fetch });
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../../dist/js/tool.js"), "utf8"), dom.getInternalVMContext());
 global.Nova = Nova;
 win.Nova = Nova;
@@ -86,8 +107,10 @@ const settle = async () => { for (let i = 0; i < 15; i++) { await new Promise((r
     const app = Vue.createApp({ render: () => Vue.h(pages.NovaFileManager) });
     callbacks.forEach((cb) => cb(app, {}));
     assert.ok(pages.NovaFileManager, "registers the NovaFileManager Inertia page");
-    for (const name of ["form-file-manager-field", "detail-file-manager-field", "index-file-manager-field"]) {
-        assert.ok(app.component(name), `registers ${name}`);
+    // Nova looks fields up as `${view}-${field.component}`, so the names must follow the PHP field.
+    const phpComponent = fs.readFileSync(path.join(__dirname, "../../src/FileManager.php"), "utf8").match(/public \$component = '([^']+)'/)[1];
+    for (const view of ["form", "detail", "index"]) {
+        assert.ok(app.component(`${view}-${phpComponent}`), `registers ${view}-${phpComponent}`);
     }
 
     app.component("Heading", { template: "<h1><slot /></h1>" });
@@ -121,6 +144,56 @@ const settle = async () => { for (let i = 0; i < 15; i++) { await new Promise((r
         assert.ok(iconsSeen.has(icon), `${icon} icon rendered: ${[...iconsSeen].join(", ")}`);
     }
     assert.deepStrictEqual(problems, [], "no Vue warnings or errors:\n" + problems.join("\n"));
+
+    // The field, as Nova mounts it: `form-${field.component}` with the resource it belongs to.
+    const file = (path) => ({ id: path, disk: "public", path, name: path.split("/").pop(), type: "image", url: `/storage/${path}`, sizeReadable: "1 KB" });
+    const mountField = async (field, resourceId = null) => {
+        const host = win.document.createElement("div");
+        win.document.body.appendChild(host);
+        const fieldApp = Vue.createApp({ render: () => Vue.h(fieldApp.component(`form-${phpComponent}`), { ref: "field", field, resourceName: "posts", resourceId, errors: {} }) });
+        callbacks.forEach((cb) => cb(fieldApp, {}));
+        fieldApp.component("DefaultField", { template: "<div><slot name='field' /></div>" });
+        fieldApp.component("Loader", { template: "<span></span>" });
+        fieldApp.component("Heading", { template: "<h1><slot /></h1>" });
+        fieldApp.directive("tooltip", {});
+        fieldApp.config.globalProperties.__ = (s) => s;
+        fieldApp.config.warnHandler = (msg) => problems.push(msg);
+        fieldApp.config.errorHandler = (err) => problems.push(String(err && err.stack));
+        const vm = fieldApp.mount(host);
+        await settle();
+        return { vm: vm.$refs.field, host };
+    };
+    const filled = (vm) => { const fd = new win.FormData(); vm.fill(fd); return JSON.parse(fd.get(vm.field.attribute)); };
+
+    const single = await mountField({ attribute: "file", component: phpComponent, multiple: false, limit: 1, value: [file("a.png")] }, 7);
+    assert.match(single.host.textContent, /a\.png/, "shows the saved file");
+    assert.match(single.host.textContent, /Replace file/);
+    single.vm.confirm([file("b.png"), file("c.png")]);
+    await settle();
+    assert.deepStrictEqual(filled(single.vm), [{ disk: "public", path: "b.png" }], "a single field keeps the first picked file, as { disk, path }");
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(single.vm.context)), { resourceName: "posts", resourceId: 7, attribute: "file", wrapper: null });
+
+    // Opening the picker lists the field's files: field mode, its resource, attribute and model.
+    requests.length = 0;
+    single.vm.modalOpen = true;
+    await settle();
+    assert.ok(requests.some((r) => r.url.startsWith("/nova-vendor/nova-file-manager/disks/posts?") && r.url.includes("fieldMode=1")), "disks in field mode: " + requests.map((r) => r.url).join(", "));
+    assert.ok(requests.some((r) => r.url.startsWith("/nova-vendor/nova-file-manager/posts?") && r.url.includes("fieldMode=1") && r.url.includes("attribute=file") && r.url.includes("resourceId=7")), "listing in field mode: " + requests.map((r) => r.url).join(", "));
+
+    const gallery = await mountField({ attribute: "gallery", component: phpComponent, multiple: true, limit: 2, value: null });
+    assert.match(gallery.host.textContent, /Choose files/);
+    assert.deepStrictEqual(filled(gallery.vm), [], "an empty field sends []");
+    gallery.vm.confirm([file("a.png"), file("a.png"), file("b.png"), file("c.png")]);
+    await settle();
+    assert.deepStrictEqual(filled(gallery.vm).map((f) => f.path), ["a.png", "b.png"], "no duplicates, up to the limit");
+    assert.equal(warnings.length, 1, "warns when the limit cuts the selection");
+    gallery.vm.remove(file("a.png"));
+    await settle();
+    assert.deepStrictEqual(filled(gallery.vm).map((f) => f.path), ["b.png"]);
+    assert.ok(fieldChanges.some(([attribute]) => attribute === "gallery"), "emits the value change for dependent fields");
+    assert.deepStrictEqual(problems, [], "no Vue warnings or errors in the field:\n" + problems.join("\n"));
+    console.log("ok - FileManager field: fills { disk, path }, limit, duplicates, field-mode requests");
+
     console.log(`ok - NovaFileManager page: ${listing.files.length} files, ${iconsSeen.size} icons (${[...iconsSeen].join(", ")}), ${requests.length} requests`);
     process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

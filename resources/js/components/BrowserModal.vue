@@ -13,6 +13,7 @@
                     <Browser
                         :selecting="selecting"
                         :multiple="multiple"
+                        :context="context"
                         @confirmSelection="confirmSelection"
                     />
                 </div>
@@ -38,6 +39,11 @@ const props = defineProps({
     multiple: {
         type: Boolean,
         default: false,
+    },
+    // A FileManager field's { resourceName, resourceId, attribute, wrapper }; null for the tool.
+    context: {
+        type: Object,
+        default: null,
     },
 });
 

@@ -4222,7 +4222,7 @@ function _i(e, t, n = {}) {
 function K(e) {
 	return e;
 }
-var ea = function(e, t, n) {
+var ea = "/nova-vendor/nova-file-manager", ta = function(e, t, n) {
 	let r, i = typeof t == "function";
 	r = i ? n : t;
 	function a(n, a) {
@@ -4231,7 +4231,7 @@ var ea = function(e, t, n) {
 	}
 	return a.$id = e, a;
 }("nova-filemanager/browser", () => {
-	let e = D(!1), t = D(!1), n = D(!1), i = D(!1), a = D(!1), o = D(!0), s = D(!0), c = D(1), l = D(10), u = D("/"), d = D(""), f = D(""), p = D(""), m = _i("pinia/nova-file-manager/browser/disk", ""), h = D([]), g = D([]), _ = D([]), v = D(0), y = D((0, hn.range)(10, 50, 10)), ee = D([
+	let e = D(!1), t = D(!1), n = D(!1), i = D(!1), a = D(!1), o = D(!0), s = D(!0), c = D(1), l = D(10), u = D("/"), d = D(""), f = D(""), p = D(""), m = _i("pinia/nova-file-manager/browser/disk", ""), h = D([]), g = D([]), _ = D([]), v = D(0), y = D(null), ee = D((0, hn.range)(10, 50, 10)), b = D([
 		{
 			value: "",
 			label: K("Sort by")
@@ -4260,8 +4260,20 @@ var ea = function(e, t, n) {
 			value: "size-desc",
 			label: K("Size Desc")
 		}
-	]), b = D([]), x = D([]), S = D({}), C = D(52428800);
-	function w(e, t = null) {
+	]), x = D([]), S = D([]), C = D({}), w = D(52428800);
+	function T(e) {
+		let t = y.value?.resourceName;
+		return t ? `${e}/${encodeURIComponent(t)}` : e;
+	}
+	function E() {
+		if (!y.value) return {};
+		let e = {
+			fieldMode: "1",
+			attribute: y.value.attribute
+		};
+		return y.value.resourceId !== null && y.value.resourceId !== void 0 && y.value.resourceId !== "" && (e.resourceId = String(y.value.resourceId)), y.value.wrapper && (e.wrapper = y.value.wrapper), e;
+	}
+	function te(e, t = null) {
 		g.value.push({
 			id: function(e, t, n) {
 				return crypto.randomUUID ? crypto.randomUUID() : sr(e, t, n);
@@ -4270,28 +4282,28 @@ var ea = function(e, t, n) {
 			payload: t
 		});
 	}
-	function T(e) {
+	function O(e) {
 		g.value = g.value.filter((t) => t.name !== e);
 	}
-	function E() {
+	function k() {
 		g.value = [];
 	}
-	function te(e) {
+	function A(e) {
 		(0, hn.isEmpty)(h.value) ? h.value = [e] : h.value.push(e);
 	}
-	function O(e) {
+	function ne(e) {
 		h.value = h.value?.filter((t) => t.id !== e.id);
 	}
-	function k(e) {
+	function re(e) {
 		h.value = e;
 	}
-	function A() {
-		k([]);
+	function ie() {
+		re([]);
 	}
-	function ne(e) {
+	function j(e) {
 		return !!h.value?.find((t) => t.id === e.id);
 	}
-	function re({ file: e }) {
+	function ae({ file: e }) {
 		_.value.push({
 			id: e.name,
 			ratio: 0,
@@ -4300,24 +4312,24 @@ var ea = function(e, t, n) {
 			isImage: e.type.includes("image") ?? !1
 		});
 	}
-	function ie() {
+	function M() {
 		_.value = [];
 	}
-	function j({ id: e, ratio: n = 100, status: r = null }) {
+	function oe({ id: e, ratio: n = 100, status: r = null }) {
 		_.value = _.value.map((t) => t.id === e ? {
 			...t,
 			status: r,
 			ratio: n
 		} : t), _.value.reduce((e, t) => e && t.ratio === 100, !0) && _.value.length && setTimeout(async () => {
-			T(H.QUEUE), ie(), t.value = !1, await M();
+			O(H.QUEUE), M(), t.value = !1, await N();
 		}, 1e3);
 	}
-	async function ae() {
+	async function se() {
 		n.value = !0;
-		let e = await fetch("/nova-vendor/nova-file-manager/disks/available"), t = await e.clone().json();
-		e.ok ? (b.value = t, m.value ||= b.value[0]) : Nova.error(`${e.status}: ${t.message || "Something went wrong"}`), n.value = !1;
+		let e = y.value?.resourceName ? T(`${ea}/disks`) : `${ea}/disks/available`, t = new URLSearchParams(E()).toString(), r = await fetch(t ? `${e}?${t}` : e), i = await r.clone().json();
+		r.ok ? (x.value = i, m.value ||= x.value[0]) : Nova.error(`${r.status}: ${i.message || "Something went wrong"}`), n.value = !1;
 	}
-	async function M() {
+	async function N() {
 		e.value = !0;
 		let t = {
 			page: c.value,
@@ -4326,9 +4338,10 @@ var ea = function(e, t, n) {
 			search: d.value,
 			sort: f.value,
 			disk: m.value,
-			period: p.value
+			period: p.value,
+			...E()
 		};
-		return await fetch(`/nova-vendor/nova-file-manager?${new URLSearchParams(t).toString()}`, {
+		return await fetch(`${T(ea)}?${new URLSearchParams(t).toString()}`, {
 			method: "GET",
 			headers: {
 				"X-CSRF-TOKEN": lr(),
@@ -4337,11 +4350,14 @@ var ea = function(e, t, n) {
 			}
 		}).then(async (e) => {
 			let t = await e.clone().json();
-			e.ok ? (c.value = t.pagination.current_page, m.value = t.disk, S.value = t) : Nova.error(`${e.status}: ${t.message || "Something went wrong"}`);
+			e.ok ? (c.value = t.pagination.current_page, m.value = t.disk, C.value = t) : Nova.error(`${e.status}: ${t.message || "Something went wrong"}`);
 		}).finally((t) => (e.value = !1, t));
 	}
-	async function oe(t, n = "POST", r) {
-		e.value = !0;
+	async function ce(t, n = "POST", r) {
+		e.value = !0, t = T(t), r = {
+			...r,
+			...E()
+		};
 		let i = n === "GET" ? `${t}?${new URLSearchParams(r).toString()}` : t;
 		return await fetch(i, {
 			method: n,
@@ -4353,12 +4369,12 @@ var ea = function(e, t, n) {
 			body: n === "GET" ? null : JSON.stringify(r)
 		}).then(async (e) => {
 			let t = await e.clone().json();
-			return e.ok ? (E(), M(), t.message && Nova.success(t.message)) : Nova.error(`${e.status}: ${t.message || "Something went wrong"}`), e;
+			return e.ok ? (k(), N(), t.message && Nova.success(t.message)) : Nova.error(`${e.status}: ${t.message || "Something went wrong"}`), e;
 		}).finally((t) => (e.value = !1, t));
 	}
 	return {
 		init: async function() {
-			(0, hn.isEmpty)(b.value) && await ae(), (0, hn.isEmpty)(S.value) && await M();
+			(0, hn.isEmpty)(x.value) && await se(), (0, hn.isEmpty)(C.value) && await N();
 		},
 		isProcessing: r(() => e.value || t.value || n.value),
 		loading: e,
@@ -4379,67 +4395,72 @@ var ea = function(e, t, n) {
 		modals: g,
 		queue: _,
 		selectionConfirms: v,
-		perPageOptions: y,
-		sorts: ee,
-		disks: b,
-		periods: x,
-		data: S,
-		chunkSize: C,
+		context: y,
+		setContext: function(e = null) {
+			JSON.stringify(e) !== JSON.stringify(y.value) && (y.value = e, C.value = {}, x.value = [], u.value = "/", c.value = 1, h.value = []);
+		},
+		perPageOptions: ee,
+		sorts: b,
+		disks: x,
+		periods: S,
+		data: C,
+		chunkSize: w,
 		confirmSelection: function() {
 			v.value++;
 		},
 		setPage: function(e) {
-			c.value = e, M();
+			c.value = e, N();
 		},
 		setPerPage: function(e) {
-			l.value = e, c.value = 1, M();
+			l.value = e, c.value = 1, N();
 		},
 		setPath: function(e) {
-			u.value = e, c.value = 1, M();
+			u.value = e, c.value = 1, N();
 		},
 		setSearch: function(e) {
-			d.value = e, c.value = 1, M();
+			d.value = e, c.value = 1, N();
 		},
 		setSort: function(e) {
-			f.value = e, M();
+			f.value = e, N();
 		},
 		setDisk: function(e) {
-			u.value = "/", c.value = 1, d.value = "", m.value = e, M();
+			u.value = "/", c.value = 1, d.value = "", m.value = e, N();
 		},
 		setPeriod: function(e) {
-			p.value = e, c.value = 1, M();
+			p.value = e, c.value = 1, N();
 		},
-		openModal: w,
+		openModal: te,
 		closeModal: function(e) {
 			g.value = g.value.filter((t) => t.id !== e);
 		},
-		closeModalsByName: T,
-		closeModals: E,
-		select: te,
-		unselect: O,
-		setSelection: k,
-		clearSelection: A,
-		isSelected: ne,
+		closeModalsByName: O,
+		closeModals: k,
+		select: A,
+		unselect: ne,
+		setSelection: re,
+		clearSelection: ie,
+		isSelected: j,
 		toggleSelection: function(e) {
-			ne(e) ? O(e) : (a.value || A(), te(e));
+			j(e) ? ne(e) : (a.value || ie(), A(e));
 		},
-		queueFile: re,
-		clearQueue: ie,
-		updateQueue: j,
-		getDisks: ae,
-		fetchData: M,
+		queueFile: ae,
+		clearQueue: M,
+		updateQueue: oe,
+		getDisks: se,
+		fetchData: N,
 		upload: function(e) {
 			if (t.value) return;
-			g.value.find((e) => e.name === H.QUEUE) || w(H.QUEUE), t.value = !0;
+			g.value.find((e) => e.name === H.QUEUE) || te(H.QUEUE), t.value = !0;
 			let n = new cr.default({
-				chunkSize: C.value,
+				chunkSize: w.value,
 				simultaneousUploads: 1,
 				maxChunkRetries: 10,
 				testChunks: !1,
-				target: "/nova-vendor/nova-file-manager/files/upload",
+				target: T(`${ea}/files/upload`),
 				query: {
 					path: u.value ?? "/",
-					disk: m.value
+					disk: m.value,
+					...E()
 				},
 				headers: {
 					Accept: "application/json",
@@ -4447,28 +4468,28 @@ var ea = function(e, t, n) {
 				}
 			});
 			e.forEach((e) => {
-				n.addFile(e), re({ file: e });
+				n.addFile(e), ae({ file: e });
 			}), n.on("fileAdded", () => n.upload()), n.on("fileSuccess", (e) => {
-				j({
+				oe({
 					id: e.fileName,
 					status: !0
 				});
 			}), n.on("fileProgress", (e) => {
-				j({
+				oe({
 					id: e.fileName,
 					ratio: Math.floor(e.progress(!1) * 100)
 				});
 			}), n.on("error", (e, t) => {
 				console.log(e, t);
 			}), n.on("fileError", (e, t) => {
-				j({
+				oe({
 					id: e.fileName,
 					status: !1
 				}), Nova.error(JSON.parse(t).message);
 			});
 		},
 		renameFile: async function(e, t) {
-			return await oe("/nova-vendor/nova-file-manager/files/rename", "POST", {
+			return await ce("/nova-vendor/nova-file-manager/files/rename", "POST", {
 				disk: m.value,
 				from: e,
 				to: t
@@ -4477,7 +4498,7 @@ var ea = function(e, t, n) {
 			});
 		},
 		deleteFiles: async function(e = []) {
-			if (e.length !== 0) return await oe("/nova-vendor/nova-file-manager/files/delete", "POST", {
+			if (e.length !== 0) return await ce("/nova-vendor/nova-file-manager/files/delete", "POST", {
 				disk: m.value,
 				paths: e
 			}).then((t) => {
@@ -4485,38 +4506,38 @@ var ea = function(e, t, n) {
 			});
 		},
 		unarchive: async function(e) {
-			return await oe("/nova-vendor/nova-file-manager/files/unzip", "POST", {
+			return await ce("/nova-vendor/nova-file-manager/files/unzip", "POST", {
 				disk: m.value,
 				path: e
 			});
 		},
 		duplicate: async function(e) {
-			return await oe("/nova-vendor/nova-file-manager/files/duplicate", "POST", {
+			return await ce("/nova-vendor/nova-file-manager/files/duplicate", "POST", {
 				disk: m.value,
 				path: e
 			});
 		},
 		createFolder: async function(e) {
-			return await oe("/nova-vendor/nova-file-manager/folders/create", "POST", {
+			return await ce("/nova-vendor/nova-file-manager/folders/create", "POST", {
 				disk: m.value,
 				path: e
 			});
 		},
 		renameFolder: async function(e, t) {
-			return await oe("/nova-vendor/nova-file-manager/folders/rename", "POST", {
+			return await ce("/nova-vendor/nova-file-manager/folders/rename", "POST", {
 				disk: m.value,
 				from: e,
 				to: t
 			});
 		},
 		deleteFolder: async function(e) {
-			return await oe("/nova-vendor/nova-file-manager/folders/delete", "POST", {
+			return await ce("/nova-vendor/nova-file-manager/folders/delete", "POST", {
 				disk: m.value,
 				path: e
 			});
 		}
 	};
-}), ta = /* @__PURE__ */ d({
+}), na = /* @__PURE__ */ d({
 	__name: "Dropdown",
 	setup(e) {
 		let t = D(!1), n = D();
@@ -4532,24 +4553,24 @@ var ea = function(e, t, n) {
 			}
 		}, [k(e.$slots, "default")], 2)], 512));
 	}
-}), na = { class: "flex items-center flex-wrap p-3 md:px-6 md:py-4 gap-2 border-b border-gray-200 dark:border-gray-700" }, ra = {
+}), ra = { class: "flex items-center flex-wrap p-3 md:px-6 md:py-4 gap-2 border-b border-gray-200 dark:border-gray-700" }, ia = {
 	class: "rounded-lg cursor-pointer h-9 min-w-9 px-2 flex items-center justify-center focus:outline-none bg-primary-500 hover:bg-primary-600 shadow text-white dark:text-gray-900 dark:ring-gray-600",
 	for: "fileUpload"
-}, ia = { class: "p-2 space-y-2 w-60" }, aa = { class: "relative" }, oa = ["placeholder", "aria-label"], sa = { class: "text-gray-900 dark:text-gray-200 font-medium" }, ca = {
+}, aa = { class: "p-2 space-y-2 w-60" }, oa = { class: "relative" }, sa = ["placeholder", "aria-label"], ca = { class: "text-gray-900 dark:text-gray-200 font-medium" }, la = {
 	key: 0,
 	class: "text-gray-900 dark:text-gray-200 font-medium"
-}, la = { class: "text-gray-900 dark:text-gray-200 font-medium" }, ua = {
+}, ua = { class: "text-gray-900 dark:text-gray-200 font-medium" }, da = {
 	__name: "BrowserToolbar",
 	emits: ["changeFile"],
 	setup(t, { emit: n }) {
-		let r = ea(), u = D(), d = n, f = gn.default.debounce((e) => r.setSearch(e), 300);
+		let r = ta(), u = D(), d = n, f = gn.default.debounce((e) => r.setSearch(e), 300);
 		function p(e) {
 			d("changeFile", e);
 		}
 		return (t, n) => {
 			let d = ne("tooltip");
-			return T(), o("div", na, [
-				de((T(), o("label", ra, [s("input", {
+			return T(), o("div", ra, [
+				de((T(), o("label", ia, [s("input", {
 					ref_key: "fileUpload",
 					ref: u,
 					id: "fileUpload",
@@ -4599,13 +4620,13 @@ var ea = function(e, t, n) {
 						onClick: n[5] ||= F(() => N(r).confirmSelection(), ["prevent"])
 					}, null, 512)), [[d, t.__("Confirm selection")]]) : a("", !0)
 				], 64)) : a("", !0),
-				l(ta, { class: "order-9 md:order-8" }, {
+				l(na, { class: "order-9 md:order-8" }, {
 					trigger: P(() => [de(l(rr, {
 						type: "filter",
 						active: !!(N(r).search || N(r).sort || N(r).period)
 					}, null, 8, ["active"]), [[d, t.__("Filters")]])]),
-					default: P(() => [s("div", ia, [
-						s("div", aa, [s("input", {
+					default: P(() => [s("div", aa, [
+						s("div", oa, [s("input", {
 							ref: "input",
 							type: "text",
 							class: "appearance-none w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-800 h-10 px-3 rounded-lg",
@@ -4613,8 +4634,8 @@ var ea = function(e, t, n) {
 							"aria-label": t.__("Search"),
 							spellcheck: "false",
 							onInput: n[6] ||= (e) => N(f)(e.target.value)
-						}, null, 40, oa)]),
-						s("p", sa, j(t.__("Per page")), 1),
+						}, null, 40, sa)]),
+						s("p", ca, j(t.__("Per page")), 1),
 						l(tr, {
 							options: N(r).perPageOptions.map((e) => ({
 								label: e,
@@ -4623,14 +4644,14 @@ var ea = function(e, t, n) {
 							value: N(r).perPage,
 							onChange: n[7] ||= (e) => N(r).setPerPage(e)
 						}, null, 8, ["options", "value"]),
-						N(r).periods?.length ? (T(), o("p", ca, j(t.__("Period")), 1)) : a("", !0),
+						N(r).periods?.length ? (T(), o("p", la, j(t.__("Period")), 1)) : a("", !0),
 						N(r).periods?.length ? (T(), i(tr, {
 							key: 1,
 							options: N(r).periods,
 							value: N(r).period,
 							onChange: n[8] ||= (e) => N(r).setPeriod(e)
 						}, null, 8, ["options", "value"])) : a("", !0),
-						s("p", la, j(t.__("Sort by")), 1),
+						s("p", ua, j(t.__("Sort by")), 1),
 						N(r).sorts ? (T(), i(tr, {
 							key: 2,
 							options: N(r).sorts,
@@ -4643,19 +4664,19 @@ var ea = function(e, t, n) {
 			]);
 		};
 	}
-}, da = { class: "flex items-center pt-4" }, fa = { class: "flex text-sm" }, pa = [
+}, fa = { class: "flex items-center pt-4" }, pa = { class: "flex text-sm" }, ma = [
 	"disabled",
 	"dusk",
 	"onClick"
-], ma = { class: "hidden md:flex items-center justify-center text-xs px-4 ml-auto" }, ha = {
+], ha = { class: "hidden md:flex items-center justify-center text-xs px-4 ml-auto" }, ga = {
 	__name: "BrowserPagination",
 	setup(t) {
-		let n = ea(), i = r(() => n.data?.pagination);
+		let n = ta(), i = r(() => n.data?.pagination);
 		function c(e) {
 			n.setPage(e);
 		}
 		let l = r(() => i.total > 0 ? `${i.from}-${i.to} of ${i.total}` : "");
-		return (t, n) => (T(), o("nav", da, [s("div", fa, [
+		return (t, n) => (T(), o("nav", fa, [s("div", pa, [
 			s("button", {
 				class: x(["hidden md:flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-xl h-9 min-w-9 px-2 focus:outline-none focus:bg-gray-50 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-500 mr-1", { disabled: i.value.current_page <= 1 }]),
 				rel: "prev",
@@ -4668,16 +4689,16 @@ var ea = function(e, t, n) {
 				disabled: t.label === "..." || t.active,
 				dusk: `page:${t.label}`,
 				onClick: F((e) => t.label === "..." || t.active ? null : c(t.label), ["prevent"])
-			}, j(t.label), 11, pa)) : a("", !0)], 64))), 128)),
+			}, j(t.label), 11, ma)) : a("", !0)], 64))), 128)),
 			s("button", {
 				class: x([{ disabled: i.value.current_page >= i.value.last_page }, "hidden md:flex items-center justify-center rounded-lg mr-1 border border-gray-200 dark:border-gray-700 text-xl h-9 min-w-9 px-2 focus:outline-none focus:bg-gray-50 hover:bg-gray-50 dark:hover:bg-gray-700"]),
 				rel: "next",
 				dusk: "next",
 				onClick: n[1] ||= F((e) => c(i.value.current_page + 1), ["prevent"])
 			}, " › ", 2)
-		]), s("span", ma, j(l.value), 1)]));
+		]), s("span", ha, j(l.value), 1)]));
 	}
-}, ga = {
+}, _a = {
 	dir: "folder",
 	dirBack: "folder-remove",
 	audio: "music-note",
@@ -4688,16 +4709,16 @@ var ea = function(e, t, n) {
 	archive: "archive"
 };
 // resources/js/helpers/truncate.ts
-function _a(e, t, n = "...") {
+function eo(e, t, n = "...") {
 	return e.slice(0, t) + (t < e.length ? n : "");
 }
 // resources/js/components/Elements/DropdownMenu.vue
-var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800" }, no = /*#__PURE__*/ nr(eo, [["render", function(e, t) {
-	return T(), o("div", to, [k(e.$slots, "default")]);
-}]]), ro = {
+var to = {}, no = { class: "flex items-center cursor-pointer px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800" }, ro = /*#__PURE__*/ nr(to, [["render", function(e, t) {
+	return T(), o("div", no, [k(e.$slots, "default")]);
+}]]), io = {
 	key: 0,
 	class: "absolute top-0 right-0 p-2 text-primary-500"
-}, io = ["src"], ao = { class: "w-full flex items-center mt-2" }, oo = { class: "px-1 truncate text-gray-900 dark:text-gray-200 font-medium" }, so = { class: "cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-900" }, co = { class: "w-full px-2 text-xs" }, lo = {
+}, ao = ["src"], oo = { class: "w-full flex items-center mt-2" }, so = { class: "px-1 truncate text-gray-900 dark:text-gray-200 font-medium" }, co = { class: "cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-900" }, lo = { class: "w-full px-2 text-xs" }, uo = {
 	__name: "BrowserFile",
 	props: {
 		file: {
@@ -4710,7 +4731,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		}
 	},
 	setup(e) {
-		let t = ea(), n = e, u = r(() => t.isSelected(n.file));
+		let t = ta(), n = e, u = r(() => t.isSelected(n.file));
 		function d() {
 			t.openModal(H.DETAIL, n.file);
 		}
@@ -4744,7 +4765,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				"border-primary-500": u.value,
 				"border-gray-200 dark:border-gray-700": !u.value
 			}]) }, [
-				u.value ? (T(), o("div", ro, [l(B, {
+				u.value ? (T(), o("div", io, [l(B, {
 					type: "check-circle",
 					width: "22",
 					height: "22",
@@ -4753,7 +4774,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				e.file.type == "image" ? a("", !0) : (T(), i(B, {
 					key: 1,
 					class: "text-gray-500",
-					type: N(ga)[e.file.type] || N(ga).text,
+					type: N(_a)[e.file.type] || N(_a).text,
 					width: "48",
 					height: "48",
 					solid: !0
@@ -4763,16 +4784,16 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 					src: e.file.url,
 					class: "block w-full h-full",
 					style: { "object-fit": "contain" }
-				}, null, 8, io)) : a("", !0)
+				}, null, 8, ao)) : a("", !0)
 			], 2),
-			s("div", ao, [s("p", oo, j(N(_a)(e.file.name, 25)), 1), l(ta, { class: "ml-auto" }, {
-				trigger: P(() => [s("div", so, [l(B, {
+			s("div", oo, [s("p", so, j(N(eo)(e.file.name, 25)), 1), l(na, { class: "ml-auto" }, {
+				trigger: P(() => [s("div", co, [l(B, {
 					type: "dots-vertical",
 					width: "16",
 					height: "16"
 				})])]),
 				default: P(() => [
-					e.detailButton ? (T(), i(no, {
+					e.detailButton ? (T(), i(ro, {
 						key: 0,
 						onClick: F(d, ["prevent", "stop"])
 					}, {
@@ -4784,7 +4805,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						}), c(" " + j(t.__("Details")), 1)]),
 						_: 1
 					})) : a("", !0),
-					e.file.type === "image" ? (T(), i(no, {
+					e.file.type === "image" ? (T(), i(ro, {
 						key: 1,
 						onClick: F(f, ["prevent", "stop"])
 					}, {
@@ -4796,7 +4817,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						}), c(" " + j(t.__("Crop")), 1)]),
 						_: 1
 					})) : a("", !0),
-					e.file.type === "archive" ? (T(), i(no, {
+					e.file.type === "archive" ? (T(), i(ro, {
 						key: 2,
 						onClick: F(p, ["prevent", "stop"])
 					}, {
@@ -4808,7 +4829,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						}), c(" " + j(t.__("Unarchive")), 1)]),
 						_: 1
 					})) : a("", !0),
-					l(no, { onClick: F(m, ["prevent", "stop"]) }, {
+					l(ro, { onClick: F(m, ["prevent", "stop"]) }, {
 						default: P(() => [l(B, {
 							type: "duplicate",
 							class: "mr-2",
@@ -4817,7 +4838,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						}), c(" " + j(t.__("Duplicate")), 1)]),
 						_: 1
 					}),
-					l(no, { onClick: F(h, ["prevent", "stop"]) }, {
+					l(ro, { onClick: F(h, ["prevent", "stop"]) }, {
 						default: P(() => [l(B, {
 							type: "pencil",
 							class: "mr-2",
@@ -4826,7 +4847,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						}), c(" " + j(t.__("Rename")), 1)]),
 						_: 1
 					}),
-					l(no, {
+					l(ro, {
 						class: "text-red-500",
 						onClick: F(g, ["prevent", "stop"])
 					}, {
@@ -4841,17 +4862,17 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				]),
 				_: 1
 			})]),
-			s("div", co, j(e.file.sizeReadable), 1)
+			s("div", lo, j(e.file.sizeReadable), 1)
 		], 512));
 	}
-}, uo = { class: "h-8 w-8 mr-1 flex items-center justify-center group-hover:opacity-75" }, fo = { class: "truncate group-hover:opacity-75" }, po = { class: "cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800" }, mo = {
+}, fo = { class: "h-8 w-8 mr-1 flex items-center justify-center group-hover:opacity-75" }, po = { class: "truncate group-hover:opacity-75" }, mo = { class: "cursor-pointer flex items-center justify-center w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800" }, ho = {
 	__name: "BrowserFolder",
 	props: { folder: {
 		type: Object,
 		required: !0
 	} },
 	setup(e) {
-		let t = ea(), n = e;
+		let t = ta(), n = e;
 		function r() {
 			t.setPath(n.folder.path);
 		}
@@ -4869,22 +4890,22 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			class: "relative flex p-1 items-center bg-gray-100 dark:bg-gray-900 rounded-lg cursor-pointer group",
 			onClick: r
 		}, [
-			s("div", uo, [l(B, {
-				type: N(ga).dir,
+			s("div", fo, [l(B, {
+				type: N(_a).dir,
 				width: "16",
 				height: "16"
 			}, null, 8, ["type"])]),
-			s("p", fo, j(N(_a)(e.folder.name, 25)), 1),
-			e.folder.id === "parent" ? a("", !0) : (T(), i(ta, {
+			s("p", po, j(N(eo)(e.folder.name, 25)), 1),
+			e.folder.id === "parent" ? a("", !0) : (T(), i(na, {
 				key: 0,
 				class: "ml-auto"
 			}, {
-				trigger: P(() => [s("div", po, [l(B, {
+				trigger: P(() => [s("div", mo, [l(B, {
 					type: "dots-vertical",
 					width: "16",
 					height: "16"
 				})])]),
-				default: P(() => [l(no, { onClick: F(u, ["prevent", "stop"]) }, {
+				default: P(() => [l(ro, { onClick: F(u, ["prevent", "stop"]) }, {
 					default: P(() => [l(B, {
 						type: "pencil",
 						class: "mr-2",
@@ -4892,7 +4913,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						height: "16"
 					}), c(" " + j(t.__("Rename")), 1)]),
 					_: 1
-				}), l(no, {
+				}), l(ro, {
 					class: "text-red-500",
 					onClick: F(d, ["prevent", "stop"])
 				}, {
@@ -4908,32 +4929,32 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			}))
 		], 512));
 	}
-}, ho = { class: "text-center py-8" }, go = { class: "mt-2 text-sm font-medium text-gray-800 dark:text-gray-200" }, _o = { class: "mt-1 text-sm text-gray-500" }, es = /* @__PURE__ */ d({
+}, go = { class: "text-center py-8" }, _o = { class: "mt-2 text-sm font-medium text-gray-800 dark:text-gray-200" }, es = { class: "mt-1 text-sm text-gray-500" }, ts = /* @__PURE__ */ d({
 	__name: "Empty",
 	props: {
 		title: {},
 		subtitle: {}
 	},
 	setup(e) {
-		return (t, n) => (T(), o("div", ho, [
+		return (t, n) => (T(), o("div", go, [
 			l(B, {
 				type: "folder",
 				class: "h-16 w-16 mx-auto fill-current text-primary-500"
 			}),
-			s("h3", go, j(e.title ?? t.__("No files were found for your request")), 1),
-			s("p", _o, j(e.subtitle ?? t.__("You can upload a new file or create a new folder")), 1)
+			s("h3", _o, j(e.title ?? t.__("No files were found for your request")), 1),
+			s("p", es, j(e.subtitle ?? t.__("You can upload a new file or create a new folder")), 1)
 		]));
 	}
-}), ts = {
+}), ns = {
 	key: 0,
 	class: "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2 md:gap-4"
-}, ns = {
+}, rs = {
 	key: 0,
 	class: "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 md:gap-4"
-}, rs = {
+}, is = {
 	__name: "BrowserContent",
 	setup(t) {
-		let n = ea(), s = r(() => n.data?.files || []), u = r(() => n.data?.folders || []);
+		let n = ta(), s = r(() => n.data?.files || []), u = r(() => n.data?.folders || []);
 		return (t, r) => {
 			let d = A("Heading");
 			return T(), o(e, null, [
@@ -4948,7 +4969,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						height: "13"
 					}, null, 8, ["type"])]),
 					_: 1
-				}), N(n).showFolders ? (T(), o("div", ts, [(T(!0), o(e, null, O(u.value, (e) => (T(), i(mo, {
+				}), N(n).showFolders ? (T(), o("div", ns, [(T(!0), o(e, null, O(u.value, (e) => (T(), i(ho, {
 					key: e.id,
 					ref_for: !0,
 					ref: "folder_" + e.id,
@@ -4966,24 +4987,24 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						height: "13"
 					}, null, 8, ["type"])]),
 					_: 1
-				}), N(n).showFiles ? (T(), o("div", ns, [(T(!0), o(e, null, O(s.value, (e) => (T(), i(lo, {
+				}), N(n).showFiles ? (T(), o("div", rs, [(T(!0), o(e, null, O(s.value, (e) => (T(), i(uo, {
 					key: e.id,
 					ref_for: !0,
 					ref: "file_" + e.id,
 					file: e,
 					"data-key": e.id
 				}, null, 8, ["file", "data-key"]))), 128))])) : a("", !0)], 64)) : a("", !0),
-				!s.value.length && !u.value.length ? (T(), i(es, { key: 2 })) : a("", !0)
+				!s.value.length && !u.value.length ? (T(), i(ts, { key: 2 })) : a("", !0)
 			], 64);
 		};
 	}
-}, is = {
+}, as = {
 	key: 0,
 	class: "absolute rounded-lg inset-0 bg-white/50 dark:bg-gray-800/50 flex items-center justify-center flex-grow z-50"
-}, as = { class: "flex items-center p-3 md:px-6 md:py-4 gap-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto scrollbar-hide" }, os = {
+}, os = { class: "flex items-center p-3 md:px-6 md:py-4 gap-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto scrollbar-hide" }, ss = {
 	key: 0,
 	class: "flex items-center p-3 md:px-6 md:py-4 gap-2 border-t border-gray-200 dark:border-gray-700"
-}, ss = {
+}, cs = {
 	__name: "BaseModal",
 	props: {
 		full: {
@@ -5009,7 +5030,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 	},
 	emits: ["close"],
 	setup(e, { emit: n }) {
-		let r = ea(), c = e, u = ce(), d = D(null), f = () => r.closeModal(c.modal.id);
+		let r = ta(), c = e, u = ce(), d = D(null), f = () => r.closeModal(c.modal.id);
 		return (n, c) => {
 			let p = A("Loader");
 			return T(), o("div", {
@@ -5031,24 +5052,24 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				}])
 			}, [
 				l(t, null, {
-					default: P(() => [N(r).loading ? (T(), o("div", is, [l(p)])) : a("", !0)]),
+					default: P(() => [N(r).loading ? (T(), o("div", as, [l(p)])) : a("", !0)]),
 					_: 1
 				}),
-				s("div", as, [e.closeButton && !e.disableClose ? (T(), i(rr, {
+				s("div", os, [e.closeButton && !e.disableClose ? (T(), i(rr, {
 					key: 0,
 					type: "chevron-left",
 					onClick: F(f, ["prevent", "stop"])
 				})) : a("", !0), k(n.$slots, "header")]),
 				k(n.$slots, "default"),
-				N(u).footer ? (T(), o("div", os, [k(n.$slots, "footer")])) : a("", !0)
+				N(u).footer ? (T(), o("div", ss, [k(n.$slots, "footer")])) : a("", !0)
 			], 2)], 2);
 		};
 	}
-}, cs = ["src"], ls = {
+}, ls = ["src"], us = {
 	key: 1,
 	ref: "audio",
 	controls: ""
-}, us = ["src", "type"], ds = {
+}, ds = ["src", "type"], fs = {
 	key: 2,
 	ref: "video",
 	controls: "",
@@ -5059,10 +5080,10 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		height: "300px",
 		"object-fit": "contain"
 	}
-}, fs = ["src", "type"], ps = {
+}, ps = ["src", "type"], ms = {
 	key: 3,
 	class: "w-full p-4"
-}, ms = ["textContent"], hs = ["data"], gs = ["src"], _s = ["innerHTML"], ec = /* @__PURE__ */ d({
+}, hs = ["textContent"], gs = ["data"], _s = ["src"], ec = ["innerHTML"], tc = /* @__PURE__ */ d({
 	__name: "DetailView",
 	props: {
 		file: {
@@ -5081,13 +5102,13 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			class: "h-full w-full",
 			src: e.file.url,
 			style: { "object-fit": "contain" }
-		}, null, 8, cs)) : e.file.type == "audio" ? (T(), o("audio", ls, [s("source", {
+		}, null, 8, ls)) : e.file.type == "audio" ? (T(), o("audio", us, [s("source", {
 			src: e.file.url,
 			type: e.file.mime
-		}, null, 8, us)], 512)) : e.file.type == "video" ? (T(), o("video", ds, [s("source", {
+		}, null, 8, ds)], 512)) : e.file.type == "video" ? (T(), o("video", fs, [s("source", {
 			src: e.file.url,
 			type: e.file.mime
-		}, null, 8, fs)], 512)) : e.file.type == "text" ? (T(), o("pre", ps, [s("code", { textContent: j(e.file.meta.source) }, null, 8, ms)])) : e.file.type == "pdf" ? (T(), o("object", {
+		}, null, 8, ps)], 512)) : e.file.type == "text" ? (T(), o("pre", ms, [s("code", { textContent: j(e.file.meta.source) }, null, 8, hs)])) : e.file.type == "pdf" ? (T(), o("object", {
 			key: 4,
 			data: e.file.url,
 			type: "application/pdf",
@@ -5101,30 +5122,30 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		}, [s("object", {
 			class: "no-preview",
 			innerHTML: e.file.image
-		}, null, 8, _s)], 8, gs)], 8, hs)) : (T(), i(B, {
+		}, null, 8, ec)], 8, _s)], 8, gs)) : (T(), i(B, {
 			key: 5,
-			type: N(ga)[e.file.type] || N(ga).text,
+			type: N(_a)[e.file.type] || N(_a).text,
 			width: "64",
 			height: "64"
 		}, null, 8, ["type"]))], 2));
 	}
-}), tc = { class: "hidden md:block" }, nc = { class: "px-4 font-bold text-sm mt-2" }, rc = { class: "table table-fixed text-left w-full" }, ic = { key: 0 }, ac = {
+}), nc = { class: "hidden md:block" }, rc = { class: "px-4 font-bold text-sm mt-2" }, ic = { class: "table table-fixed text-left w-full" }, ac = { key: 0 }, oc = {
 	class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900",
 	style: { width: "115px" }
-}, oc = {
+}, sc = {
 	class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900 break-word whitespace-normal line-4",
 	style: { width: "100%" }
-}, sc = { key: 1 }, cc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, lc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, uc = { key: 2 }, dc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, fc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, pc = { key: 0 }, mc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, hc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, gc = { key: 1 }, _c = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, q = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, el = { key: 4 }, tl = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, nl = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900 break-word whitespace-normal line-4" }, J = {
+}, cc = { key: 1 }, lc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, uc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, dc = { key: 2 }, fc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, pc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, mc = { key: 0 }, hc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, gc = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, _c = { key: 1 }, q = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, el = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, tl = { key: 4 }, nl = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, J = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900 break-word whitespace-normal line-4" }, rl = {
 	class: "break-words",
 	style: { "word-break": "break-all" }
-}, rl = { key: 5 }, il = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900 break-word whitespace-normal line-4" }, al = ["href"], ol = {
+}, il = { key: 5 }, al = { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900 break-word whitespace-normal line-4" }, ol = ["href"], sl = {
 	__name: "BrowserDetailModal",
 	props: { modal: {
 		type: Object,
 		required: !0
 	} },
 	setup(t) {
-		let n = ea(), u = t, d = r(() => u.modal.payload), f = r(() => n.isSelected(d.value));
+		let n = ta(), u = t, d = r(() => u.modal.payload), f = r(() => n.isSelected(d.value));
 		function p() {
 			n.toggleSelection(d.value), !n.multiple && n.selecting && f.value && n.confirmSelection();
 		}
@@ -5167,9 +5188,9 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		}
 		return (r, u) => {
 			let y = ne("tooltip");
-			return T(), i(ss, { modal: t.modal }, {
+			return T(), i(cs, { modal: t.modal }, {
 				header: P(() => [
-					s("div", tc, j(r.__("Details")), 1),
+					s("div", nc, j(r.__("Details")), 1),
 					u[0] ||= s("div", { class: "flex-grow" }, null, -1),
 					N(n).selecting ? de((T(), i(rr, {
 						key: 0,
@@ -5203,17 +5224,17 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 					}, null, 512), [[y, r.__("Delete")]])
 				]),
 				default: P(() => [
-					s("div", nc, j(d.value.name), 1),
-					l(ec, {
+					s("div", rc, j(d.value.name), 1),
+					l(tc, {
 						class: "my-4",
 						file: d.value
 					}, null, 8, ["file"]),
-					s("table", rc, [
-						d.value.mime ? (T(), o("tr", ic, [s("td", ac, j(r.__("Mime")) + ": ", 1), s("td", oc, j(d.value.mime), 1)])) : a("", !0),
-						d.value.lastModifiedReadable ? (T(), o("tr", sc, [s("td", cc, j(r.__("Midified At")) + ": ", 1), s("td", lc, j(d.value.lastModifiedReadable), 1)])) : a("", !0),
-						d.value.sizeReadable ? (T(), o("tr", uc, [s("td", dc, j(r.__("Size")) + ": ", 1), s("td", fc, j(d.value.sizeReadable), 1)])) : a("", !0),
-						d.value.meta ? (T(), o(e, { key: 3 }, [d.value.meta.width && d.value.meta.height ? (T(), o("tr", pc, [s("td", mc, j(r.__("Dimensions")) + ": ", 1), s("td", hc, j(d.value.meta.width) + "x" + j(d.value.meta.height), 1)])) : a("", !0), d.value.meta.aspectRatio ? (T(), o("tr", gc, [s("td", _c, j(r.__("Aspect Ratio")) + ": ", 1), s("td", q, j(d.value.meta.aspectRatio), 1)])) : a("", !0)], 64)) : a("", !0),
-						d.value.url ? (T(), o("tr", el, [s("td", tl, j(r.__("Url")) + ": ", 1), s("td", nl, [s("div", {
+					s("table", ic, [
+						d.value.mime ? (T(), o("tr", ac, [s("td", oc, j(r.__("Mime")) + ": ", 1), s("td", sc, j(d.value.mime), 1)])) : a("", !0),
+						d.value.lastModifiedReadable ? (T(), o("tr", cc, [s("td", lc, j(r.__("Midified At")) + ": ", 1), s("td", uc, j(d.value.lastModifiedReadable), 1)])) : a("", !0),
+						d.value.sizeReadable ? (T(), o("tr", dc, [s("td", fc, j(r.__("Size")) + ": ", 1), s("td", pc, j(d.value.sizeReadable), 1)])) : a("", !0),
+						d.value.meta ? (T(), o(e, { key: 3 }, [d.value.meta.width && d.value.meta.height ? (T(), o("tr", mc, [s("td", hc, j(r.__("Dimensions")) + ": ", 1), s("td", gc, j(d.value.meta.width) + "x" + j(d.value.meta.height), 1)])) : a("", !0), d.value.meta.aspectRatio ? (T(), o("tr", _c, [s("td", q, j(r.__("Aspect Ratio")) + ": ", 1), s("td", el, j(d.value.meta.aspectRatio), 1)])) : a("", !0)], 64)) : a("", !0),
+						d.value.url ? (T(), o("tr", tl, [s("td", nl, j(r.__("Url")) + ": ", 1), s("td", J, [s("div", {
 							class: "inline-flex items-start leading-4 cursor-pointer hover:opacity-50",
 							onClick: ee
 						}, [l(B, {
@@ -5221,8 +5242,8 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 							height: "16",
 							type: "clipboard",
 							class: "mr-2 flex-shrink-0"
-						}), s("span", J, j(d.value.url), 1)])])])) : a("", !0),
-						d.value.url ? (T(), o("tr", rl, [u[1] ||= s("td", { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, null, -1), s("td", il, [s("a", {
+						}), s("span", rl, j(d.value.url), 1)])])])) : a("", !0),
+						d.value.url ? (T(), o("tr", il, [u[1] ||= s("td", { class: "p-2 text-sm border-t border-gray-100 dark:border-gray-700 cursor-pointer td-fit pl-4 pr-4 dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900" }, null, -1), s("td", al, [s("a", {
 							class: "flex justify-start hover:opacity-50",
 							href: d.value.url,
 							download: ""
@@ -5231,25 +5252,25 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 							height: "16",
 							type: "download",
 							class: "mr-2 flex-shrink-0"
-						}), c(" " + j(r.__("Download")), 1)], 8, al)])])) : a("", !0)
+						}), c(" " + j(r.__("Download")), 1)], 8, ol)])])) : a("", !0)
 					])
 				]),
 				_: 1
 			}, 8, ["modal"]);
 		};
 	}
-}, sl = {
+}, cl = {
 	key: 0,
 	class: "bg-gray-50 dark:bg-gray-700 rounded-lg px-2 flex items-center text-xs h-8 w-full"
-}, cl = { key: 0 }, ll = { href: "#" }, ul = ["onClick"], dl = {
+}, ll = { key: 0 }, ul = { href: "#" }, dl = ["onClick"], fl = {
 	__name: "BrowserBreadcrumbs",
 	emits: ["goToPath"],
 	setup(t, { emit: n }) {
-		let r = ea();
+		let r = ta();
 		function i(e) {
 			r.setPath(e);
 		}
-		return (t, n) => N(r).data?.breadcrumbs?.length > 0 ? (T(), o("nav", sl, [
+		return (t, n) => N(r).data?.breadcrumbs?.length > 0 ? (T(), o("nav", cl, [
 			s("div", {
 				onClick: n[0] ||= (e) => i("/"),
 				class: "h-6 flex items-center cursor-pointer text-gray-400 dark:text-gray-200 hover:text-primary-500"
@@ -5258,21 +5279,21 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				width: "16",
 				height: "16"
 			})]),
-			N(r).data.breadcrumbs.length > 0 ? (T(), o("div", cl, [...n[1] ||= [s("span", { class: "px-2" }, "/", -1)]])) : a("", !0),
+			N(r).data.breadcrumbs.length > 0 ? (T(), o("div", ll, [...n[1] ||= [s("span", { class: "px-2" }, "/", -1)]])) : a("", !0),
 			(T(!0), o(e, null, O(N(r).data.breadcrumbs, (t) => (T(), o(e, { key: t.id }, [t.current ? (T(), o("div", {
 				key: t.id,
 				class: "text-gray-800 dark:text-gray-200"
-			}, [s("span", ll, j(t.name), 1)])) : (T(), o(e, { key: 1 }, [(T(), o("div", { key: t.id }, [s("span", {
+			}, [s("span", ul, j(t.name), 1)])) : (T(), o(e, { key: 1 }, [(T(), o("div", { key: t.id }, [s("span", {
 				href: "#",
 				class: "cursor-pointer text-gray-400 dark:text-gray-200 hover:text-primary-500",
 				onClick: (e) => i(t.path)
-			}, j(t.name), 9, ul)])), (T(), o("div", { key: t.id + "_separator" }, [...n[2] ||= [s("span", { class: "px-2" }, "/", -1)]]))], 64))], 64))), 128))
+			}, j(t.name), 9, dl)])), (T(), o("div", { key: t.id + "_separator" }, [...n[2] ||= [s("span", { class: "px-2" }, "/", -1)]]))], 64))], 64))), 128))
 		])) : a("", !0);
 	}
-}, fl = {
+}, pl = {
 	key: 0,
 	class: "absolute inset-0 bg-gray-500/75 dark:bg-gray-900/75 rounded-lg"
-}, pl = {
+}, ml = {
 	__name: "Button",
 	props: {
 		theme: String,
@@ -5290,7 +5311,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				"pointer-events-none": e.loading
 			}]) }, [
 				k(t.$slots, "default"),
-				e.loading ? (T(), o("div", fl)) : a("", !0),
+				e.loading ? (T(), o("div", pl)) : a("", !0),
 				e.loading ? (T(), i(r, {
 					key: 1,
 					class: "absolute inset-0 m-auto text-white",
@@ -5299,17 +5320,17 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			], 2);
 		};
 	}
-}, ml = { class: "p-6" }, hl = ["placeholder"], gl = {
+}, hl = { class: "p-6" }, gl = ["placeholder"], _l = {
 	key: 0,
 	class: "mt-2 text-red-500"
-}, _l = { class: "flex items-center mt-6" }, eu = {
+}, eu = { class: "flex items-center mt-6" }, tu = {
 	__name: "CreateFolderModal",
 	props: { modal: {
 		type: Object,
 		required: !0
 	} },
 	setup(t) {
-		let n = t, r = ea(), u = D(), d = D(), f = D(!1);
+		let n = t, r = ta(), u = D(), d = D(), f = D(!1);
 		function p() {
 			if (!u.value) return d.value = "The folder name is required", !1;
 			f.value = !0;
@@ -5321,9 +5342,9 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		function m() {
 			r.closeModal(n.modal.id), d.value = null, u.value = null;
 		}
-		return (n, r) => (T(), i(ss, { modal: t.modal }, {
+		return (n, r) => (T(), i(cs, { modal: t.modal }, {
 			header: P(() => [s("div", null, j(n.__("Create folder")), 1)]),
-			default: P(() => [s("div", ml, [
+			default: P(() => [s("div", hl, [
 				de(s("input", {
 					type: "text",
 					class: "appearance-none w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-800 h-10 px-3 rounded-lg",
@@ -5332,16 +5353,16 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 					autofocus: "",
 					required: "",
 					onKeyup: fe(p, ["enter"])
-				}, null, 40, hl), [[le, u.value]]),
-				d.value ? (T(), o("p", gl, j(d.value), 1)) : a("", !0),
-				s("div", _l, [l(pl, {
+				}, null, 40, gl), [[le, u.value]]),
+				d.value ? (T(), o("p", _l, j(d.value), 1)) : a("", !0),
+				s("div", eu, [l(ml, {
 					theme: "gray",
 					class: "mr-3",
 					onClick: F(m, ["prevent"])
 				}, {
 					default: P(() => [c(j(n.__("Cancel")), 1)]),
 					_: 1
-				}), l(pl, {
+				}), l(ml, {
 					type: "submit",
 					disabled: f.value,
 					loading: f.value,
@@ -5354,23 +5375,23 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			_: 1
 		}, 8, ["modal"]));
 	}
-}, tu = {
+}, nu = {
 	key: 0,
 	class: "p-6"
-}, nu = ["placeholder", "value"], ru = {
+}, ru = ["placeholder", "value"], iu = {
 	key: 1,
 	class: "p-6"
-}, iu = { class: "flex w-full relative" }, au = ["placeholder", "value"], ou = { class: "flex items-center leading-normal bg-gray-50 dark:bg-gray-900 ml-3 rounded-lg px-3 whitespace-no-wrap text-grey-dark text-sm" }, su = {
+}, au = { class: "flex w-full relative" }, ou = ["placeholder", "value"], su = { class: "flex items-center leading-normal bg-gray-50 dark:bg-gray-900 ml-3 rounded-lg px-3 whitespace-no-wrap text-grey-dark text-sm" }, cu = {
 	key: 0,
 	class: "my-2 text-red-500"
-}, cu = {
+}, lu = {
 	__name: "RenameModal",
 	props: { modal: {
 		type: Object,
 		required: !0
 	} },
 	setup(t) {
-		let n = ea(), u = t, d = r(() => u.modal.payload), f = r(() => d.value.type === "folder"), p = r(() => d.value.name.replace(/^.*[\\/]/, "")), m = r(() => {
+		let n = ta(), u = t, d = r(() => u.modal.payload), f = r(() => d.value.type === "folder"), p = r(() => d.value.name.replace(/^.*[\\/]/, "")), m = r(() => {
 			if (!f.value) {
 				let e = /(?:\.([^.]+))?$/.exec(p.value);
 				if (e) return e[0];
@@ -5391,16 +5412,16 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		function b(e) {
 			g.value = !e.errors || e.errors.length <= 0 ? null : e.message;
 		}
-		return (n, r) => (T(), i(ss, { modal: t.modal }, {
+		return (n, r) => (T(), i(cs, { modal: t.modal }, {
 			header: P(() => [s("div", null, j(n.__(f.value ? "Rename folder" : "Rename file")), 1)]),
-			footer: P(() => [l(pl, {
+			footer: P(() => [l(ml, {
 				theme: "gray",
 				class: "mr-3",
 				onClick: F(y, ["prevent"])
 			}, {
 				default: P(() => [c(j(n.__("Cancel")), 1)]),
 				_: 1
-			}), l(pl, {
+			}), l(ml, {
 				type: "submit",
 				disabled: v.value,
 				loading: v.value,
@@ -5409,7 +5430,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				default: P(() => [v.value ? (T(), o(e, { key: 0 }, [c(j(n.__("Renaming")), 1)], 64)) : (T(), o(e, { key: 1 }, [c(j(n.__("Rename")), 1)], 64))]),
 				_: 1
 			}, 8, ["disabled", "loading"])]),
-			default: P(() => [f.value ? (T(), o("div", tu, [s("input", {
+			default: P(() => [f.value ? (T(), o("div", nu, [s("input", {
 				ref_key: "input",
 				ref: _,
 				type: "text",
@@ -5418,7 +5439,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				value: p.value,
 				autofocus: "",
 				required: ""
-			}, null, 8, nu)])) : (T(), o("div", ru, [s("div", iu, [s("input", {
+			}, null, 8, ru)])) : (T(), o("div", iu, [s("div", au, [s("input", {
 				ref_key: "input",
 				ref: _,
 				type: "text",
@@ -5427,18 +5448,18 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				value: h.value,
 				autofocus: "",
 				required: ""
-			}, null, 8, au), s("span", ou, j(m.value), 1)]), g.value ? (T(), o("p", su, j(g.value), 1)) : a("", !0)]))]),
+			}, null, 8, ou), s("span", su, j(m.value), 1)]), g.value ? (T(), o("p", cu, j(g.value), 1)) : a("", !0)]))]),
 			_: 1
 		}, 8, ["modal"]));
 	}
-}, lu = { class: "p-6" }, uu = { class: "text-sm mt-2" }, du = { class: "text-sm mt-2" }, fu = { class: "text-sm mt-2" }, pu = {
+}, uu = { class: "p-6" }, du = { class: "text-sm mt-2" }, fu = { class: "text-sm mt-2" }, pu = { class: "text-sm mt-2" }, mu = {
 	__name: "DeleteModal",
 	props: { modal: {
 		type: Object,
 		required: !0
 	} },
 	setup(t) {
-		let n = ea(), r = t, u = D(), d = D(!1);
+		let n = ta(), r = t, u = D(), d = D(!1);
 		function f() {
 			n.closeModal(r.modal.id), u.value = null;
 		}
@@ -5455,16 +5476,16 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		function h(e) {
 			d.value = !1, u.value = !e.errors || e.errors.length <= 0 ? null : e.message;
 		}
-		return (n, r) => (T(), i(ss, { modal: t.modal }, {
+		return (n, r) => (T(), i(cs, { modal: t.modal }, {
 			header: P(() => [s("div", null, j(n.__("Delete")), 1)]),
-			footer: P(() => [l(pl, {
+			footer: P(() => [l(ml, {
 				theme: "gray",
 				class: "mr-3",
 				onClick: F(f, ["prevent"])
 			}, {
 				default: P(() => [c(j(n.__("Cancel")), 1)]),
 				_: 1
-			}), l(pl, {
+			}), l(ml, {
 				theme: "danger",
 				disabled: d.value,
 				loading: d.value,
@@ -5473,11 +5494,11 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 				default: P(() => [d.value ? (T(), o(e, { key: 0 }, [c(j(n.__("Deleting")), 1)], 64)) : (T(), o(e, { key: 1 }, [c(j(n.__("Delete")), 1)], 64))]),
 				_: 1
 			}, 8, ["disabled", "loading"])]),
-			default: P(() => [s("div", lu, [t.modal.payload.type === N(U).FOLDER ? (T(), o(e, { key: 0 }, [s("p", null, j(n.__("Are you sure you want to remove this folder?")), 1), s("p", uu, j(n.__("Remember: The folder and all his contents will be delete from your storage")), 1)], 64)) : t.modal.payload.type === N(U).FILE ? (T(), o(e, { key: 1 }, [s("p", null, j(n.__("Are you sure you want to remove this file?")), 1), s("p", du, j(n.__("Remember: The file will be delete from your storage")), 1)], 64)) : t.modal.payload.type === N(U).FILES ? (T(), o(e, { key: 2 }, [s("p", null, j(n.__("Are you sure you want to remove this files?")), 1), s("p", fu, j(n.__("Remember: The files will be delete from your storage")), 1)], 64)) : a("", !0)])]),
+			default: P(() => [s("div", uu, [t.modal.payload.type === N(U).FOLDER ? (T(), o(e, { key: 0 }, [s("p", null, j(n.__("Are you sure you want to remove this folder?")), 1), s("p", du, j(n.__("Remember: The folder and all his contents will be delete from your storage")), 1)], 64)) : t.modal.payload.type === N(U).FILE ? (T(), o(e, { key: 1 }, [s("p", null, j(n.__("Are you sure you want to remove this file?")), 1), s("p", fu, j(n.__("Remember: The file will be delete from your storage")), 1)], 64)) : t.modal.payload.type === N(U).FILES ? (T(), o(e, { key: 2 }, [s("p", null, j(n.__("Are you sure you want to remove this files?")), 1), s("p", pu, j(n.__("Remember: The files will be delete from your storage")), 1)], 64)) : a("", !0)])]),
 			_: 1
 		}, 8, ["modal"]));
 	}
-}, mu = /* @__PURE__ */ it((/* @__PURE__ */ nt(((e, t, n) => {
+}, hu = /* @__PURE__ */ it((/* @__PURE__ */ nt(((e, t, n) => {
 	var r;
 	(function(n, i) {
 		typeof e == "object" && t !== void 0 ? t.exports = i() : typeof r == "function" && r.amd ? r(i) : (n = typeof globalThis < "u" ? globalThis : n || self, n.Cropper = i());
@@ -6792,7 +6813,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		}();
 		return R(pi.prototype, _r, ei, ti, li, di, ci), pi;
 	}));
-})))()), hu = {
+})))()), gu = {
 	render() {
 		let e = this.crossorigin || void 0;
 		return h("div", { style: this.containerStyle }, [h("img", {
@@ -6917,7 +6938,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 	mounted() {
 		let { containerStyle: e, src: t, alt: n, imgStyle: r, ...i } = this.$options.props, a = {};
 		for (let e in i) this[e] !== void 0 && (a[e] = this[e]);
-		this.cropper = new mu.default(this.$refs.img, a);
+		this.cropper = new hu.default(this.$refs.img, a);
 	},
 	methods: {
 		reset() {
@@ -7002,14 +7023,14 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			return this.cropper.setDragMode(e);
 		}
 	}
-}, gu = {
+}, _u = {
 	__name: "CropModal",
 	props: { modal: {
 		type: Object,
 		required: !0
 	} },
 	setup(e) {
-		let t = ea(), n = e, a = D(), o = D(), c = r(() => ({
+		let t = ta(), n = e, a = D(), o = D(), c = r(() => ({
 			height: "100%",
 			minHeight: "60vh"
 		}));
@@ -7025,7 +7046,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 		}
 		return (t, n) => {
 			let r = ne("tooltip");
-			return T(), i(ss, { modal: e.modal }, {
+			return T(), i(cs, { modal: e.modal }, {
 				header: P(() => [
 					s("div", null, j(t.__("Crop image")), 1),
 					n[0] ||= s("div", { class: "flex-grow" }, null, -1),
@@ -7035,7 +7056,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						onClick: F(u, ["prevent"])
 					}, null, 512), [[r, t.__("Confirm crop")]])
 				]),
-				default: P(() => [l(N(hu), {
+				default: P(() => [l(N(gu), {
 					ref_key: "cropper",
 					ref: a,
 					containerStyle: c.value,
@@ -7050,14 +7071,14 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			}, 8, ["modal"]);
 		};
 	}
-}, _u = { class: "p-6" }, ed = {
+}, ed = { class: "p-6" }, td = {
 	__name: "BrowserSelectedModal",
 	props: { modal: {
 		type: Object,
 		required: !0
 	} },
 	setup(t) {
-		let r = ea(), c = t, { selection: u } = pn(r);
+		let r = ta(), c = t, { selection: u } = pn(r);
 		function d() {
 			r.closeModal(c.modal.id);
 		}
@@ -7071,7 +7092,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			(0, gn.isEmpty)(e) && d();
 		}), (c, d) => {
 			let m = ne("tooltip");
-			return T(), i(ss, {
+			return T(), i(cs, {
 				full: !0,
 				modal: t.modal
 			}, {
@@ -7089,12 +7110,12 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 						onClick: F(p, ["prevent"])
 					}, null, 512)), [[m, c.__("Confirm selection")]]) : a("", !0)
 				]),
-				default: P(() => [s("div", _u, [l(n, {
+				default: P(() => [s("div", ed, [l(n, {
 					name: "list",
 					tag: "div",
 					class: "grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4"
 				}, {
-					default: P(() => [(T(!0), o(e, null, O(N(u), (e) => (T(), i(lo, {
+					default: P(() => [(T(!0), o(e, null, O(N(u), (e) => (T(), i(uo, {
 						key: e.id,
 						ref_for: !0,
 						ref: "file_" + e.id,
@@ -7107,9 +7128,9 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 			}, 8, ["modal"]);
 		};
 	}
-}, td = {}, nd = { class: "absolute inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-800 rounded-lg w-full h-full border-2 border-primary-500" }, rd = /*#__PURE__*/ nr(td, [["render", function(e, t) {
+}, nd = {}, rd = { class: "absolute inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-800 rounded-lg w-full h-full border-2 border-primary-500" }, id = /*#__PURE__*/ nr(nd, [["render", function(e, t) {
 	let n = A("FmIcon");
-	return T(), o("div", nd, [l(n, {
+	return T(), o("div", rd, [l(n, {
 		type: "upload",
 		class: "pointer-events-none text-primary-500 animate-bounce mr-4",
 		width: "48",
@@ -7117,7 +7138,7 @@ var eo = {}, to = { class: "flex items-center cursor-pointer px-3 py-2 rounded h
 	}), t[0] ||= s("span", { class: "pointer-events-none" }, " Drop your files here ", -1)]);
 }]]);
 // resources/js/helpers/data-transfer.ts
-async function id(e) {
+async function ad(e) {
 	let t = (e) => e.isDirectory, n = (e) => e.isFile, r = (e, t = "") => new Promise((r, i) => {
 		n(e) && e.file((e) => r(new File([e], t + e.name, { type: e.type })), (e) => i(e));
 	}), i = (e, t) => new Promise((n, r) => {
@@ -7150,7 +7171,7 @@ async function id(e) {
 	return s;
 }
 // resources/js/helpers/transformers.ts
-function ad(e) {
+function od(e) {
 	return {
 		id: e.name,
 		name: e.name,
@@ -7164,29 +7185,29 @@ function ad(e) {
 	};
 }
 // resources/js/components/Modals/QueueModal.vue?vue&type=script&setup=true&lang.ts
-var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
+var sd = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, cd = {
 	class: "flex-grow flex justify-center items-center flex-col p-4",
 	style: { height: "160px" }
-}, cd = { class: "mt-6 bg-gray-100 dark:bg-gray-700 shadow border-2 border-gray-100 dark:border-gray-700 rounded-lg h-6 w-[6rem]" }, ld = { class: "w-full h-8 flex-shrink-0 text-center text-xs border-t border-gray-200 dark:border-gray-700 flex items-center justify-center" }, ud = { class: "px-2 truncate" }, dd = /* @__PURE__ */ d({
+}, ld = { class: "mt-6 bg-gray-100 dark:bg-gray-700 shadow border-2 border-gray-100 dark:border-gray-700 rounded-lg h-6 w-[6rem]" }, ud = { class: "w-full h-8 flex-shrink-0 text-center text-xs border-t border-gray-200 dark:border-gray-700 flex items-center justify-center" }, dd = { class: "px-2 truncate" }, fd = /* @__PURE__ */ d({
 	__name: "QueueModal",
 	props: { modal: {
 		type: Object,
 		required: !0
 	} },
 	setup(t) {
-		let n = ea(), c = r(() => n.queue.map((e) => (e.entity = ad(e.file), e)));
-		return (n, r) => (T(), i(ss, {
+		let n = ta(), c = r(() => n.queue.map((e) => (e.entity = od(e.file), e)));
+		return (n, r) => (T(), i(cs, {
 			full: !0,
 			disableClose: !0,
 			modal: t.modal
 		}, {
 			header: P(() => [s("div", null, j(n.__("Queue")), 1)]),
-			default: P(() => [s("div", od, [(T(!0), o(e, null, O(c.value, (e) => (T(), o("div", {
+			default: P(() => [s("div", sd, [(T(!0), o(e, null, O(c.value, (e) => (T(), o("div", {
 				key: e.id,
 				ref_for: !0,
 				ref: "card",
 				class: "w-full h-full relative flex flex-col justify-center rounded-lg overflow-hidden cursor-pointer dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-700"
-			}, [s("div", sd, [e.status === null ? (T(), i(B, {
+			}, [s("div", cd, [e.status === null ? (T(), i(B, {
 				key: 0,
 				class: "w-10 h-10 animate-bounce text-primary-500",
 				type: "upload",
@@ -7201,7 +7222,7 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 				class: "w-10 h-10 text-green-500",
 				type: "check-circle",
 				solid: !0
-			})) : a("", !0), s("div", cd, [s("div", {
+			})) : a("", !0), s("div", ld, [s("div", {
 				class: x(["block w-full h-full rounded-lg", {
 					"bg-primary-500": e.status === null,
 					"bg-red-500": e.status === !1,
@@ -7211,14 +7232,14 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 					width: `${e.ratio}%`,
 					transition: "all .3s linear"
 				})
-			}, null, 6)])]), s("div", ld, [s("p", ud, j(N(_a)(e.entity?.name || "", 25)), 1)])], 512))), 128))])]),
+			}, null, 6)])]), s("div", ud, [s("p", dd, j(N(eo)(e.entity?.name || "", 25)), 1)])], 512))), 128))])]),
 			_: 1
 		}, 8, ["modal"]));
 	}
-}), fd = {
+}), pd = {
 	key: 0,
 	class: "absolute rounded-lg inset-0 bg-white/50 dark:bg-gray-800/50 flex items-center justify-center flex-grow z-50"
-}, pd = { class: "flex-grow px-3 my-2 md:py-4 md:px-6 space-y-4" }, md = /* @__PURE__ */ d({
+}, md = { class: "flex-grow px-3 my-2 md:py-4 md:px-6 space-y-4" }, hd = /* @__PURE__ */ d({
 	__name: "Browser",
 	props: {
 		selecting: {
@@ -7228,13 +7249,14 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 		multiple: {
 			type: Boolean,
 			default: !0
-		}
+		},
+		context: { default: null }
 	},
 	emits: ["confirmSelection"],
 	setup(r, { emit: c }) {
-		let u = ea(), { selectionConfirms: d } = pn(u), f = r, p = c;
+		let u = ta(), { selectionConfirms: d } = pn(u), f = r, p = c;
 		C(() => {
-			u.init(), u.selecting = f.selecting, u.multiple = f.multiple;
+			u.setContext(f.context), u.init(), u.selecting = f.selecting, u.multiple = f.multiple;
 		}), ci("Escape", (e) => {
 			u.modals.length > 0 && !u.isProcessing && (e.preventDefault(), e.stopPropagation(), u.modals.pop());
 		}), ue(d, () => {
@@ -7242,7 +7264,7 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 		});
 		let m = D(!1), h = D(), g = async (e) => {
 			try {
-				h.value = e.dataTransfer ? await id(e.dataTransfer?.items) : [];
+				h.value = e.dataTransfer ? await ad(e.dataTransfer?.items) : [];
 			} catch {
 				m.value = !1;
 			}
@@ -7258,39 +7280,39 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 				onDrop: F(g, ["prevent", "stop"])
 			}, [
 				l(t, null, {
-					default: P(() => [N(u).loading && N(u).modals.length === 0 ? (T(), o("div", fd, [l(d)])) : a("", !0)]),
+					default: P(() => [N(u).loading && N(u).modals.length === 0 ? (T(), o("div", pd, [l(d)])) : a("", !0)]),
 					_: 1
 				}),
 				l(t, null, {
-					default: P(() => [m.value ? (T(), i(rd, { key: 0 })) : a("", !0)]),
+					default: P(() => [m.value ? (T(), i(id, { key: 0 })) : a("", !0)]),
 					_: 1
 				}),
-				l(ua, { onChangeFile: _ }),
-				s("div", pd, [
-					N(u).data?.breadcrumbs?.length > 0 ? (T(), i(dl, { key: 0 })) : a("", !0),
-					l(rs),
-					N(u).data?.pagination?.last_page > 1 ? (T(), i(ha, { key: 1 })) : a("", !0)
+				l(da, { onChangeFile: _ }),
+				s("div", md, [
+					N(u).data?.breadcrumbs?.length > 0 ? (T(), i(fl, { key: 0 })) : a("", !0),
+					l(is),
+					N(u).data?.pagination?.last_page > 1 ? (T(), i(ga, { key: 1 })) : a("", !0)
 				]),
 				l(n, { name: "list" }, {
-					default: P(() => [(T(!0), o(e, null, O(N(u).modals, (t) => (T(), o(e, { key: t.id }, [t.name === N(H).CREATE_FOLDER ? (T(), i(eu, {
+					default: P(() => [(T(!0), o(e, null, O(N(u).modals, (t) => (T(), o(e, { key: t.id }, [t.name === N(H).CREATE_FOLDER ? (T(), i(tu, {
 						key: 0,
 						modal: t
-					}, null, 8, ["modal"])) : t.name === N(H).DETAIL ? (T(), i(ol, {
+					}, null, 8, ["modal"])) : t.name === N(H).DETAIL ? (T(), i(sl, {
 						key: 1,
 						modal: t
-					}, null, 8, ["modal"])) : t.name === N(H).RENAME ? (T(), i(cu, {
+					}, null, 8, ["modal"])) : t.name === N(H).RENAME ? (T(), i(lu, {
 						key: 2,
 						modal: t
-					}, null, 8, ["modal"])) : t.name === N(H).CROP ? (T(), i(gu, {
+					}, null, 8, ["modal"])) : t.name === N(H).CROP ? (T(), i(_u, {
 						key: 3,
 						modal: t
-					}, null, 8, ["modal"])) : t.name === N(H).DELETE ? (T(), i(pu, {
+					}, null, 8, ["modal"])) : t.name === N(H).DELETE ? (T(), i(mu, {
 						key: 4,
 						modal: t
-					}, null, 8, ["modal"])) : t.name === N(H).SELECTED ? (T(), i(ed, {
+					}, null, 8, ["modal"])) : t.name === N(H).SELECTED ? (T(), i(td, {
 						key: 5,
 						modal: t
-					}, null, 8, ["modal"])) : t.name === N(H).QUEUE ? (T(), i(dd, {
+					}, null, 8, ["modal"])) : t.name === N(H).QUEUE ? (T(), i(fd, {
 						key: 6,
 						modal: t
 					}, null, 8, ["modal"])) : a("", !0)], 64))), 128))]),
@@ -7299,10 +7321,10 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 			], 34);
 		};
 	}
-}), hd = { class: "nova-file-manager" }, gd = {
+}), gd = { class: "nova-file-manager" }, _d = {
 	key: 0,
 	class: "fixed bg-gray-800/10 backdrop-blur inset-0 z-50 p-2 overflow h-full max-h-full flex justify-center"
-}, _d = { class: "relative w-full bg-white dark:bg-gray-800 rounded-lg shadow h-full max-w-5xl max-h-full" }, ef = {
+}, ef = { class: "relative w-full bg-white dark:bg-gray-800 rounded-lg shadow h-full max-w-5xl max-h-full" }, tf = {
 	__name: "BrowserModal",
 	props: {
 		state: {
@@ -7316,11 +7338,15 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 		multiple: {
 			type: Boolean,
 			default: !1
+		},
+		context: {
+			type: Object,
+			default: null
 		}
 	},
 	emits: ["update:state", "confirmSelection"],
 	setup(e, { emit: n }) {
-		let r = ea(), i = n;
+		let r = ta(), i = n;
 		ci("Escape", (e) => {
 			r.modals.length || (e.preventDefault(), e.stopPropagation(), u());
 		});
@@ -7330,17 +7356,22 @@ var od = { class: "p-6 grid grid-cols-2 md:grid-cols-4 gap-4" }, sd = {
 		function u() {
 			i("update:state", !1);
 		}
-		return (n, r) => (T(), o("div", hd, [l(t, null, {
-			default: P(() => [e.state ? (T(), o("div", gd, [s("div", {
+		return (n, r) => (T(), o("div", gd, [l(t, null, {
+			default: P(() => [e.state ? (T(), o("div", _d, [s("div", {
 				class: "absolute inset-0",
 				onClick: F(u, ["prevent"])
-			}), s("div", _d, [l(md, {
+			}), s("div", ef, [l(hd, {
 				selecting: e.selecting,
 				multiple: e.multiple,
+				context: e.context,
 				onConfirmSelection: c
-			}, null, 8, ["selecting", "multiple"])])])) : a("", !0)]),
+			}, null, 8, [
+				"selecting",
+				"multiple",
+				"context"
+			])])])) : a("", !0)]),
 			_: 1
 		})]));
 	}
 };
-export { md as Browser, ef as BrowserModal, tn as createPinia };
+export { hd as Browser, tf as BrowserModal, tn as createPinia };

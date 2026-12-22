@@ -78,7 +78,7 @@ import RenameModal from "./Modals/RenameModal.vue";
 import DeleteModal from "./Modals/DeleteModal.vue";
 import CropModal from "./Modals/CropModal.vue";
 import BrowserSelectedModal from "./Modals/BrowserSelectedModal.vue";
-import useBrowserStore from "../stores/browser";
+import useBrowserStore, { type FieldContext } from "../stores/browser";
 import { MODALS } from "../constants";
 import BrowserDropzone from "./BrowserDropzone.vue";
 import dataTransferFiles from "../helpers/data-transfer";
@@ -94,10 +94,12 @@ const props = withDefaults(
     defineProps<{
         selecting: boolean;
         multiple: boolean;
+        context?: FieldContext;
     }>(),
     {
         selecting: false,
         multiple: true,
+        context: null,
     }
 );
 
@@ -107,6 +109,8 @@ const emit = defineEmits<{
 
 // HOOKS
 onMounted(() => {
+    // Before init(): a context change clears what the store loaded for the tool or another field.
+    store.setContext(props.context);
     store.init();
     store.selecting = props.selecting;
     store.multiple = props.multiple;
