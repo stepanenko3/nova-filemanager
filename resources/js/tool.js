@@ -10,7 +10,10 @@ Nova.booting((app, store) => {
 
     Nova.inertia('NovaFileManager', Tool)
 
-    app.component('index-file-manager-field', IndexField);
-    app.component('detail-file-manager-field', DetailField);
-    app.component('form-file-manager-field', FormField);
+    // Nova renders `${view}-${field.component}`; the PHP field's component is `nova-file-manager-field`.
+    for (const name of ['nova-file-manager-field', 'file-manager-field']) {
+        app.component(`index-${name}`, IndexField)
+        app.component(`detail-${name}`, DetailField)
+        app.component(`form-${name}`, FormField)
+    }
 })

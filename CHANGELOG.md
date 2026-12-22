@@ -1,6 +1,18 @@
 # Release Notes
 
-## 8.0.0 (unreleased)
+## 8.0.1
+
+- Fixed: the `FileManager` field did not work since 6.0. Nova looks fields up as `form-nova-file-manager-field`,
+  but the components were registered as `form-file-manager-field`, so the field was never shown and any form
+  with it failed to submit (`fill is not a function`). The field's form, detail and index views were also
+  placeholders; they are now implemented:
+  - form: shows the chosen files, opens the file browser to pick files (one, or several up to `->limit()`),
+    removes files, and saves them as `{ disk, path }` for the `Asset` / `AssetCollection` casts;
+  - detail: the files with thumbnails; index: the first image and the number of files.
+- The browser opened from a field calls the API in field mode (resource, attribute, model id, wrapper), so the
+  field's own `->filesystem()`, URL resolver and `canSee()` apply instead of the tool's.
+
+## 8.0.0
 
 - Requires PHP 8.2+, Laravel 12 or 13 and Nova 5. Dropped `stepanenko3/laravel-helpers` and
   `stepanenko3/laravel-pagination` (Laravel's paginator is used).

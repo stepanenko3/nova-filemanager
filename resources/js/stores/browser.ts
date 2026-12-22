@@ -17,6 +17,17 @@ type SelectOption = {
     label: string;
 };
 
+// Set when the browser is opened from a FileManager field: the API then uses that field's
+// filesystem, URL resolver and authorization instead of the tool's.
+export type FieldContext = {
+    resourceName?: string | null;
+    resourceId?: string | number | null;
+    attribute: string;
+    wrapper?: string | null;
+} | null;
+
+const BASE_URL = '/nova-vendor/nova-file-manager';
+
 const useBrowserStore = defineStore('nova-filemanager/browser', () => {
     // status
     const loading: Ref<boolean> = ref(false);
@@ -43,6 +54,7 @@ const useBrowserStore = defineStore('nova-filemanager/browser', () => {
     const modals: Ref<ModalPayload[]> = ref([]);
     const queue: Ref<QueueEntry[]> = ref([]);
     const selectionConfirms: Ref<number> = ref(0);
+    const context: Ref<FieldContext> = ref(null);
 
     const perPageOptions: Ref<number[]> = ref(range(10, 50, 10));
     const sorts: Ref<SelectOption[]> = ref([
@@ -74,6 +86,49 @@ const useBrowserStore = defineStore('nova-filemanager/browser', () => {
 
     function confirmSelection() {
         selectionConfirms.value++
+    }
+
+    /** Field context */
+
+    function setContext(value: FieldContext = null) {
+        if (JSON.stringify(value) === JSON.stringify(context.value)) {
+            return;
+        }
+
+        context.value = value;
+        data.value = {};
+        disks.value = [];
+        path.value = '/';
+        page.value = 1;
+        selection.value = [];
+    }
+
+    // The routes take the resource as their last segment: `/files/upload/{resource?}`.
+    function endpoint(url: string): string {
+        const resourceName = context.value?.resourceName;
+
+        return resourceName ? `${url}/${encodeURIComponent(resourceName)}` : url;
+    }
+
+    function contextParams(): Record<string, string> {
+        if (!context.value) {
+            return {};
+        }
+
+        const params: Record<string, string> = {
+            fieldMode: '1',
+            attribute: context.value.attribute,
+        };
+
+        if (context.value.resourceId !== null && context.value.resourceId !== undefined && context.value.resourceId !== '') {
+            params.resourceId = String(context.value.resourceId);
+        }
+
+        if (context.value.wrapper) {
+            params.wrapper = context.value.wrapper;
+        }
+
+        return params;
     }
 
     /**  Data Updaters */
@@ -263,10 +318,11 @@ const useBrowserStore = defineStore('nova-filemanager/browser', () => {
             simultaneousUploads: 1,
             maxChunkRetries: 10,
             testChunks: false,
-            target: '/nova-vendor/nova-file-manager/files/upload',
+            target: endpoint(`${BASE_URL}/files/upload`),
             query: {
                 path: path.value ?? '/',
                 disk: disk.value,
+                ...contextParams(),
             },
             headers: {
                 Accept: 'application/json',
@@ -314,9 +370,13 @@ const useBrowserStore = defineStore('nova-filemanager/browser', () => {
     async function getDisks() {
         fetchingDisks.value = true;
 
-        const response = await fetch(
-            "/nova-vendor/nova-file-manager/disks/available"
-        );
+        // `disks/{resource?}`: the tool sends a placeholder, a field its resource.
+        const url = context.value?.resourceName
+            ? endpoint(`${BASE_URL}/disks`)
+            : `${BASE_URL}/disks/available`;
+        const query = new URLSearchParams(contextParams()).toString();
+
+        const response = await fetch(query ? `${url}?${query}` : url);
 
         const data = await response.clone().json();
 
@@ -347,10 +407,11 @@ const useBrowserStore = defineStore('nova-filemanager/browser', () => {
             sort: sort.value,
             disk: disk.value,
             period: period.value,
+            ...contextParams(),
         };
 
         return await fetch(
-            `/nova-vendor/nova-file-manager?${new URLSearchParams(body).toString()}`,
+            `${endpoint(BASE_URL)}?${new URLSearchParams(body).toString()}`,
             {
                 method: 'GET',
                 headers: {
@@ -478,6 +539,9 @@ const useBrowserStore = defineStore('nova-filemanager/browser', () => {
     async function sendRequest(url: string, method: string = 'POST', body: any) {
         loading.value = true;
 
+        url = endpoint(url);
+        body = { ...body, ...contextParams() };
+
         const requestUrl = method === 'GET'
             ? `${url}?${new URLSearchParams(body).toString()}`
             : url;
@@ -546,6 +610,8 @@ const useBrowserStore = defineStore('nova-filemanager/browser', () => {
         modals,
         queue,
         selectionConfirms,
+        context,
+        setContext,
         //
         perPageOptions,
         sorts,
