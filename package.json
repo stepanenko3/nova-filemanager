@@ -9,7 +9,7 @@
     "dependencies": {
         "@vueuse/core": "^15.1.0",
         "lodash": "^4.18.1",
-        "pinia": "^3.0.4",
+        "pinia": "^4.1.1",
         "resumablejs": "^1.1.0",
         "uuid": "^14.0.3",
         "vue-cropperjs": "^5.0.0"
